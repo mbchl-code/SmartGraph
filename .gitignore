@@ -1,0 +1,26 @@
+# Compiled units
+*.dcu
+*.dcp
+*.dcpil
+
+# Executables and build output
+*.exe
+*.dll
+Win32/
+Win64/
+
+# IDE cache and local settings
+*.identcache
+*.local
+*.stat
+*.dsk
+
+# Delphi auto-backups
+__history/
+__recovery/
+*.~*
+*.tmp.*
+
+# Debug info
+*.map
+*.jdbg
