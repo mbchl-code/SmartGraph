@@ -1,4 +1,4 @@
-﻿program SmartGraph;
+program SmartGraph;
 
 {
   SmartGraph.dpr
@@ -11,6 +11,7 @@
 
 uses
   Forms,
+  SplashForm in 'forms\SplashForm.pas' {SplashForm},
   MainForm in 'forms\MainForm.pas' {MainForm},
   MatrixForm in 'forms\MatrixForm.pas' {MatrixWindow},
   AboutForm in 'forms\AboutForm.pas' {AboutWindow},
@@ -24,15 +25,31 @@ uses
 
 {$R *.res}
 
+var
+  Splash: TSplashForm;
+
 begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TStyleManager.TrySetStyle('Windows11 Impressive Light');
   Application.Title := 'SmartGraph';
+
+  Splash := TSplashForm.Create(nil);
+  Splash.Show;
+  Splash.Update;
+
+  Splash.SetProgress(20, 'Инициализация приложения...');
   Application.CreateForm(TMainForm, SMainForm);
+
+  Splash.SetProgress(70, 'Загрузка модулей...');
   Application.CreateForm(TMatrixWindow, MatrixWindow);
-  Application.CreateForm(TMainForm, SMainForm);
-  Application.CreateForm(TMatrixWindow, MatrixWindow);
+
+  Splash.SetProgress(90, 'Подготовка интерфейса...');
   Application.CreateForm(TAboutWindow, AboutWindow);
+
+  Splash.SetProgress(100, 'Готово');
+  Sleep(500);
+  FreeAndNil(Splash);
+
   Application.Run;
 end.
