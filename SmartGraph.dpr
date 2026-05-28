@@ -21,7 +21,9 @@ uses
   GraphDraw in 'core\GraphDraw.pas',
   GraphFile in 'core\GraphFile.pas',
   Vcl.Themes,
-  Vcl.Styles;
+  Vcl.Styles,
+  Winapi.Windows,
+  System.SysUtils;
 
 {$R *.res}
 
