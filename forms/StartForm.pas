@@ -1,4 +1,4 @@
-unit StartForm;
+﻿unit StartForm;
 
 interface
 
@@ -166,7 +166,11 @@ end;
 
 { ===== Создание шаблонов ===== }
 
-procedure WriteVert(var FV: File of TVertex; Name, X, Y: Integer);
+type
+  TVertexFile = File of TVertex;
+  TEdgeFile   = File of TEdge;
+
+procedure WriteVert(var FV: TVertexFile; Name, X, Y: Integer);
 var V: TVertex;
 begin
   FillChar(V, SizeOf(V), 0);
@@ -181,7 +185,7 @@ begin
   Write(FV, V);
 end;
 
-procedure WriteEdge(var FE: File of TEdge; V1, V2, W: Integer; Dir: Boolean = False);
+procedure WriteEdge(var FE: TEdgeFile; V1, V2, W: Integer; Dir: Boolean = False);
 var E: TEdge;
 begin
   FillChar(E, SizeOf(E), 0);
@@ -195,7 +199,7 @@ begin
 end;
 
 procedure MakeTreeTemplate(const Dir: string);
-var FV: File of TVertex; FE: File of TEdge;
+var FV: TVertexFile; FE: TEdgeFile;
 begin
   AssignFile(FV, Dir + 'tree.vert'); Rewrite(FV);
   AssignFile(FE, Dir + 'tree.edge'); Rewrite(FE);
@@ -217,7 +221,7 @@ begin
 end;
 
 procedure MakeNetworkTemplate(const Dir: string);
-var FV: File of TVertex; FE: File of TEdge;
+var FV: TVertexFile; FE: TEdgeFile;
 begin
   AssignFile(FV, Dir + 'network.vert'); Rewrite(FV);
   AssignFile(FE, Dir + 'network.edge'); Rewrite(FE);
@@ -240,7 +244,7 @@ begin
 end;
 
 procedure MakeCompleteTemplate(const Dir: string);
-var FV: File of TVertex; FE: File of TEdge;
+var FV: TVertexFile; FE: TEdgeFile;
 begin
   AssignFile(FV, Dir + 'complete.vert'); Rewrite(FV);
   AssignFile(FE, Dir + 'complete.edge'); Rewrite(FE);
