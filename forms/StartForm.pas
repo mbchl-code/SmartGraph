@@ -169,6 +169,7 @@ end;
 type
   TVertexFile = File of TVertex;
   TEdgeFile   = File of TEdge;
+  TCtrlAccess = class(TCustomControl); // для доступа к защищённому Canvas
 
 procedure WriteVert(var FV: TVertexFile; Name, X, Y: Integer);
 var V: TVertex;
@@ -299,9 +300,10 @@ begin
   FTemplatePaths[2] := ExeDir + 'Templates\network';
   FTemplatePaths[3] := ExeDir + 'Templates\complete';
 
-  // Цвета панелей
-  PnlSide.Color := SIDE_BG;
-  PnlSep.Color  := SIDE_SEP;
+  // Цвета панелей и события (OnPaint убирается IDE из DFM — восстанавливаем)
+  PnlSide.Color   := SIDE_BG;
+  PnlSide.OnPaint := PnlSidePaint;
+  PnlSep.Color    := SIDE_SEP;
 
   // Кнопка закрытия
   LblClose.Caption := #215; // символ ×
@@ -349,7 +351,7 @@ var
   Y  : Integer;
   TW : Integer;
 begin
-  C := PnlSide.Canvas;
+  C := TCtrlAccess(PnlSide).Canvas;
   C.Brush.Style := bsSolid;
 
   // Фон
