@@ -2,7 +2,7 @@ object MainForm: TMainForm
   Left = 100
   Top = 50
   Caption = 'SmartGraph'
-  ClientHeight = 652
+  ClientHeight = 693
   ClientWidth = 1058
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -10,6 +10,7 @@ object MainForm: TMainForm
   Font.Height = -13
   Font.Name = 'Segoe UI'
   Font.Style = []
+  WindowState = wsMaximized
   KeyPreview = True
   Menu = MainMenu1
   OnClose = FormClose
@@ -17,17 +18,23 @@ object MainForm: TMainForm
   OnDestroy = FormDestroy
   OnKeyDown = FormKeyDown
   OnMouseWheel = FormMouseWheel
+  DesignSize = (
+    1058
+    693)
   TextHeight = 17
   object PaintBox1: TPaintBox
-    Left = 210
+    Left = 0
     Top = 0
-    Width = 588
-    Height = 460
+    Width = 1058
+    Height = 452
     Align = alClient
     OnMouseDown = PaintBox1MouseDown
     OnMouseMove = PaintBox1MouseMove
     OnMouseUp = PaintBox1MouseUp
     OnPaint = PaintBox1Paint
+    ExplicitLeft = 210
+    ExplicitWidth = 588
+    ExplicitHeight = 460
   end
   object PanelGripL: TPanel
     Left = 210
@@ -35,14 +42,13 @@ object MainForm: TMainForm
     Width = 14
     Height = 452
     BevelOuter = bvNone
-    Caption = ''
-    TabOrder = 20
+    TabOrder = 3
     object BtnToggleL: TButton
-      Align = alClient
       Left = 0
       Top = 0
       Width = 14
       Height = 452
+      Align = alClient
       Caption = #9668
       TabOrder = 0
       OnClick = BtnToggleLClick
@@ -60,8 +66,8 @@ object MainForm: TMainForm
       Top = 6
       Width = 194
       Height = 17
-      AutoSize = False
       Alignment = taCenter
+      AutoSize = False
       Caption = #1044#1086#1073#1072#1074#1080#1090#1100' '#1074#1077#1088#1096#1080#1085#1091
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clGrayText
@@ -134,30 +140,37 @@ object MainForm: TMainForm
       object LblVSize: TLabel
         Left = 8
         Top = 20
-        Width = 78
+        Width = 47
         Height = 17
         Caption = #1056#1072#1079#1084#1077#1088':'
       end
       object LblVBack: TLabel
         Left = 8
         Top = 52
-        Width = 44
+        Width = 27
         Height = 17
         Caption = #1060#1086#1085':'
       end
       object LblVBorder: TLabel
         Left = 8
         Top = 96
-        Width = 97
+        Width = 52
         Height = 17
         Caption = #1043#1088#1072#1085#1080#1094#1072':'
       end
       object LblVText: TLabel
         Left = 8
         Top = 141
-        Width = 69
+        Width = 34
         Height = 17
         Caption = #1058#1077#1082#1089#1090':'
+      end
+      object LblVLabel: TLabel
+        Left = 8
+        Top = 190
+        Width = 53
+        Height = 17
+        Caption = #1053#1072#1076#1087#1080#1089#1100':'
       end
       object SpnVSize: TSpinEdit
         Left = 106
@@ -195,18 +208,11 @@ object MainForm: TMainForm
         TabOrder = 3
         OnChange = CbxVTextChange
       end
-      object LblVLabel: TLabel
-        Left = 8
-        Top = 190
-        Width = 78
-        Height = 17
-        Caption = #1053#1072#1076#1087#1080#1089#1100':'
-      end
       object EdtVLabel: TEdit
         Left = 90
         Top = 187
         Width = 104
-        Height = 22
+        Height = 25
         MaxLength = 40
         TabOrder = 4
         OnChange = EdtVLabelChange
@@ -222,14 +228,14 @@ object MainForm: TMainForm
       object LblEWeight: TLabel
         Left = 8
         Top = 20
-        Width = 42
+        Width = 23
         Height = 17
         Caption = #1042#1077#1089':'
       end
       object LblEColor: TLabel
         Left = 8
         Top = 52
-        Width = 49
+        Width = 32
         Height = 17
         Caption = #1062#1074#1077#1090':'
       end
@@ -282,51 +288,52 @@ object MainForm: TMainForm
     end
   end
   object PanelGripR: TPanel
-    Left = 784
+    Left = 782
     Top = 0
     Width = 14
     Height = 452
     Anchors = [akTop, akRight]
     BevelOuter = bvNone
-    Caption = ''
-    TabOrder = 21
+    TabOrder = 4
+    ExplicitLeft = 780
     object BtnToggleR: TButton
-      Align = alClient
       Left = 0
       Top = 0
       Width = 14
       Height = 452
+      Align = alClient
       Caption = #9658
       TabOrder = 0
       OnClick = BtnToggleRClick
     end
   end
   object PanelRight: TPanel
-    Left = 798
+    Left = 796
     Top = 0
     Width = 260
     Height = 452
     Anchors = [akTop, akRight]
     BevelOuter = bvNone
     TabOrder = 1
+    ExplicitLeft = 794
     object LblAlgo: TLabel
       Left = 6
       Top = 6
-      Width = 106
+      Width = 60
       Height = 17
       Caption = #1040#1083#1075#1086#1088#1080#1090#1084':'
     end
     object LblFrom: TLabel
       Left = 6
       Top = 56
-      Width = 20
+      Width = 19
       Height = 17
       Caption = #1048#1079':'
     end
     object LblTo: TLabel
       Left = 140
       Top = 56
-      Width = 13
+      Width = 20
       Height = 17
       Caption = #1044#1086':'
     end
@@ -400,17 +407,19 @@ object MainForm: TMainForm
   end
   object PanelStep: TPanel
     Left = 0
-    Top = 452
+    Top = 493
     Width = 1058
     Height = 200
     Align = alBottom
     BevelOuter = bvNone
     TabOrder = 2
     Visible = False
+    ExplicitTop = 444
+    ExplicitWidth = 1056
     object LblStep: TLabel
       Left = 6
       Top = 6
-      Width = 86
+      Width = 64
       Height = 17
       Caption = #1064#1072#1075' 0 '#1080#1079' 0'
     end
@@ -459,6 +468,44 @@ object MainForm: TMainForm
       DefaultRowHeight = 22
       TabOrder = 4
     end
+  end
+  object PanelGripB: TPanel
+    Left = 0
+    Top = 452
+    Width = 1058
+    Height = 22
+    Align = alBottom
+    BevelOuter = bvNone
+    TabOrder = 5
+    ExplicitTop = 403
+    ExplicitWidth = 1056
+    object BtnToggleB: TButton
+      Left = 0
+      Top = 0
+      Width = 1058
+      Height = 22
+      Align = alClient
+      Caption = #9650' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
+      TabOrder = 0
+      OnClick = BtnToggleBClick
+      ExplicitWidth = 1056
+    end
+  end
+  object StatusBar1: TStatusBar
+    Left = 0
+    Top = 474
+    Width = 1058
+    Height = 19
+    Panels = <
+      item
+        Width = 550
+      end
+      item
+        Text = '100%'
+        Width = 70
+      end>
+    ExplicitTop = 425
+    ExplicitWidth = 1056
   end
   object MainMenu1: TMainMenu
     Left = 8
@@ -576,41 +623,5 @@ object MainForm: TMainForm
     OnTimer = Timer1Timer
     Left = 248
     Top = 504
-  end
-  object PanelGripB: TPanel
-    Left = 0
-    Top = 452
-    Width = 1058
-    Height = 22
-    Align = alBottom
-    BevelOuter = bvNone
-    Caption = ''
-    TabOrder = 22
-    object BtnToggleB: TButton
-      Align = alClient
-      Left = 0
-      Top = 0
-      Width = 1058
-      Height = 22
-      Caption = #9650' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
-      TabOrder = 0
-      OnClick = BtnToggleBClick
-    end
-  end
-  object StatusBar1: TStatusBar
-    Align = alBottom
-    SimplePanel = False
-    Panels = <
-      item
-        Style = psText
-        Width = 550
-      end
-      item
-        Style = psText
-        Text = '100%'
-        Width = 70
-      end>
-    Left = 0
-    Top = 628
   end
 end
