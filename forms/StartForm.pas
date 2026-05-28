@@ -49,6 +49,7 @@ type
     FActiveSection : Integer; // 0=Home, 1=Create, 2=Open
     FHoverSection  : Integer; // -1 = none
     FHoverCard     : Integer; // -1 = none
+    FPbSide        : TPaintBox; // рисуем сайдбар здесь (TPanel.Canvas закрыт)
 
     FTemplatePaths : array[0..3] of string;
 
@@ -169,7 +170,6 @@ end;
 type
   TVertexFile = File of TVertex;
   TEdgeFile   = File of TEdge;
-  TCtrlAccess = class(TCustomControl); // для доступа к защищённому Canvas
 
 procedure WriteVert(var FV: TVertexFile; Name, X, Y: Integer);
 var V: TVertex;
@@ -300,10 +300,17 @@ begin
   FTemplatePaths[2] := ExeDir + 'Templates\network';
   FTemplatePaths[3] := ExeDir + 'Templates\complete';
 
-  // Цвета панелей и события (OnPaint убирается IDE из DFM — восстанавливаем)
-  PnlSide.Color   := SIDE_BG;
-  PnlSide.OnPaint := PnlSidePaint;
-  PnlSep.Color    := SIDE_SEP;
+  // Сайдбар: TPanel.Canvas защищён, поэтому рисуем через TPaintBox поверх панели
+  PnlSide.Color := SIDE_BG;
+  PnlSep.Color  := SIDE_SEP;
+  FPbSide := TPaintBox.Create(Self);
+  FPbSide.Parent       := PnlSide;
+  FPbSide.SetBounds(0, 0, PnlSide.Width, PnlSide.Height);
+  FPbSide.Anchors      := [akLeft, akTop, akRight, akBottom];
+  FPbSide.OnPaint      := PnlSidePaint;
+  FPbSide.OnMouseMove  := PnlSideMouseMove;
+  FPbSide.OnMouseLeave := PnlSideMouseLeave;
+  FPbSide.OnClick      := PnlSideClick;
 
   // Кнопка закрытия
   LblClose.Caption := #215; // символ ×
@@ -337,7 +344,7 @@ begin
   PnlHome.Visible   := (Idx = 0);
   PnlCreate.Visible := (Idx = 1);
   PnlOpen.Visible   := (Idx = 2);
-  PnlSide.Invalidate;
+  FPbSide.Invalidate;
 end;
 
 { ===== Сайдбар: отрисовка ===== }
@@ -351,17 +358,17 @@ var
   Y  : Integer;
   TW : Integer;
 begin
-  C := TCtrlAccess(PnlSide).Canvas;
+  C := FPbSide.Canvas;
   C.Brush.Style := bsSolid;
 
   // Фон
   C.Brush.Color := SIDE_BG;
   C.Pen.Style   := psClear;
-  C.FillRect(Rect(0, 0, PnlSide.Width, PnlSide.Height));
+  C.FillRect(Rect(0, 0, FPbSide.Width, FPbSide.Height));
 
   // Иконка приложения
   if Application.Icon.Handle <> 0 then
-    DrawIconEx(C.Handle, (PnlSide.Width - 56) div 2, 22,
+    DrawIconEx(C.Handle, (FPbSide.Width - 56) div 2, 22,
       Application.Icon.Handle, 56, 56, 0, 0, DI_NORMAL);
 
   // Название
@@ -371,14 +378,14 @@ begin
   C.Font.Style  := [fsBold];
   C.Font.Color  := clWhite;
   TW := C.TextWidth('SmartGraph');
-  C.TextOut((PnlSide.Width - TW) div 2, 88, 'SmartGraph');
+  C.TextOut((FPbSide.Width - TW) div 2, 88, 'SmartGraph');
 
   // Разделитель
   C.Pen.Style := psSolid;
   C.Pen.Color := SIDE_SEP;
   C.Pen.Width := 1;
   C.MoveTo(16, 148);
-  C.LineTo(PnlSide.Width - 16, 148);
+  C.LineTo(FPbSide.Width - 16, 148);
 
   // Пункты навигации
   for i := 0 to NAV_COUNT - 1 do
@@ -394,7 +401,7 @@ begin
       C.Brush.Color := SIDE_BG;
 
     C.Pen.Style := psClear;
-    C.FillRect(Rect(0, Y, PnlSide.Width, Y + NAV_H));
+    C.FillRect(Rect(0, Y, FPbSide.Width, Y + NAV_H));
 
     // Полоска-индикатор активного пункта
     if i = FActiveSection then
@@ -425,7 +432,7 @@ begin
   if NewHover <> FHoverSection then
   begin
     FHoverSection := NewHover;
-    PnlSide.Invalidate;
+    FPbSide.Invalidate;
   end;
 end;
 
@@ -434,7 +441,7 @@ begin
   if FHoverSection <> -1 then
   begin
     FHoverSection := -1;
-    PnlSide.Invalidate;
+    FPbSide.Invalidate;
   end;
 end;
 
@@ -486,7 +493,7 @@ begin
   // Иконка файла (просто синий квадратик)
   C.Brush.Color := RGB(30, 120, 215);
   C.Pen.Style   := psClear;
-  C.FillRect(Classes.Rect(Rect.Left + 4, Rect.Top + 8, Rect.Left + 36, Rect.Top + 48));
+  C.FillRect(Rect(Rect.Left + 4, Rect.Top + 8, Rect.Left + 36, Rect.Top + 48));
   C.Brush.Style := bsClear;
   C.Pen.Style   := psSolid;
   C.Pen.Color   := RGB(13, 71, 161);
@@ -494,7 +501,7 @@ begin
   C.Rectangle(Rect.Left + 4, Rect.Top + 8, Rect.Left + 36, Rect.Top + 48);
 
   // Имя файла (жирный)
-  TxtR := Classes.Rect(Rect.Left + 48, Rect.Top + 8, Rect.Right - 100, Rect.Top + 28);
+  TxtR := Rect(Rect.Left + 48, Rect.Top + 8, Rect.Right - 100, Rect.Top + 28);
   C.Font.Name  := 'Segoe UI';
   C.Font.Size  := 11;
   C.Font.Style := [fsBold];
@@ -502,7 +509,7 @@ begin
   C.TextRect(TxtR, Name, [tfEndEllipsis, tfSingleLine, tfVerticalCenter]);
 
   // Путь серым
-  TxtR := Classes.Rect(Rect.Left + 48, Rect.Top + 28, Rect.Right - 100, Rect.Top + 50);
+  TxtR := Rect(Rect.Left + 48, Rect.Top + 28, Rect.Right - 100, Rect.Top + 50);
   C.Font.Size  := 9;
   C.Font.Style := [];
   C.Font.Color := clGray;
@@ -510,7 +517,7 @@ begin
 
   // Дата справа
   DateStr := FileDateStr(Path);
-  TxtR    := Classes.Rect(Rect.Right - 96, Rect.Top + 8, Rect.Right - 4, Rect.Top + 50);
+  TxtR    := Rect(Rect.Right - 96, Rect.Top + 8, Rect.Right - 4, Rect.Top + 50);
   C.Font.Color := clGray;
   C.TextRect(TxtR, DateStr, [tfRight, tfSingleLine, tfVerticalCenter]);
 
@@ -550,7 +557,7 @@ end;
 
 function TStartForm.CardRect(Idx: Integer): TRect;
 begin
-  Result := Classes.Rect(
+  Result := Rect(
     CARD_PAD + Idx * (CARD_W + CARD_GAP),
     CARD_TOP,
     CARD_PAD + Idx * (CARD_W + CARD_GAP) + CARD_W,
@@ -697,7 +704,7 @@ begin
 
   // Название карточки снизу
   NameTxt := TMPL_NAMES[Idx];
-  NX := Classes.Rect(R.Left + 2, R.Bottom - 27, R.Right - 2, R.Bottom - 4);
+  NX := Rect(R.Left + 2, R.Bottom - 27, R.Right - 2, R.Bottom - 4);
   ACanvas.Font.Name  := 'Segoe UI';
   ACanvas.Font.Size  := 9;
   ACanvas.Font.Style := [];
@@ -713,7 +720,7 @@ var
   R : TRect;
 begin
   PbTemplates.Canvas.Brush.Color := clWhite;
-  PbTemplates.Canvas.FillRect(Classes.Rect(0, 0,
+  PbTemplates.Canvas.FillRect(Rect(0, 0,
     PbTemplates.Width, PbTemplates.Height));
 
   for i := 0 to 3 do
