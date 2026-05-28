@@ -215,12 +215,16 @@ type
     procedure SetMode(M: TEditMode);
     procedure ClearSel;
     function  AskSave: Boolean;
+  public
+    procedure LoadFromPath(const BaseName: string);
   end;
 
 var
   SMainForm: TMainForm;
 
 implementation
+
+uses StartForm;
 
 {$R *.dfm}
 
@@ -757,6 +761,7 @@ begin
         FCurrentFile := Base;
         FModified    := False;
         FNextName    := GetVertexCount(FMainList) + 1;
+        AddRecentFile(FCurrentFile);
         RefreshCbx;
         Redraw;
       except
@@ -764,6 +769,27 @@ begin
           ShowMessage('Ошибка открытия: ' + E.Message);
       end;
     end;
+  end;
+end;
+
+procedure TMainForm.LoadFromPath(const BaseName: string);
+begin
+  ClearList(FMainList);
+  FreeWays(FWays);
+  FSteps    := nil;
+  FStepIdx  := -1;
+  PanelStep.Visible := False;
+  MemoResults.Clear;
+  try
+    CreateFromFile(FMainList, BaseName);
+    FCurrentFile := BaseName;
+    FModified    := False;
+    FNextName    := GetVertexCount(FMainList) + 1;
+    RefreshCbx;
+    Redraw;
+  except
+    on E: Exception do
+      ShowMessage('Ошибка открытия: ' + E.Message);
   end;
 end;
 

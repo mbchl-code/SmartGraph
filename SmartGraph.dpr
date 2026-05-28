@@ -12,6 +12,7 @@ program SmartGraph;
 uses
   Forms,
   SplashForm in 'forms\SplashForm.pas' {SplashForm},
+  StartForm in 'forms\StartForm.pas' {StartForm},
   MainForm in 'forms\MainForm.pas' {MainForm},
   MatrixForm in 'forms\MatrixForm.pas' {MatrixWindow},
   AboutForm in 'forms\AboutForm.pas' {AboutWindow},
@@ -28,7 +29,8 @@ uses
 {$R *.res}
 
 var
-  Splash: TSplashForm;
+  Splash : TSplashForm;
+  Start  : TStartForm;
 
 begin
   Application.Initialize;
@@ -36,6 +38,7 @@ begin
   TStyleManager.TrySetStyle('Windows11 Impressive Light');
   Application.Title := 'SmartGraph';
 
+  { Заставка }
   Splash := TSplashForm.Create(nil);
   Splash.Show;
   Splash.Update;
@@ -52,6 +55,19 @@ begin
   Splash.SetProgress(100, 'Готово');
   Sleep(500);
   FreeAndNil(Splash);
+
+  { Стартовый экран }
+  Start := TStartForm.Create(nil);
+  try
+    if Start.ShowModal = mrOk then
+    begin
+      if Start.Action in [saTemplate, saOpen] then
+        SMainForm.LoadFromPath(Start.SelectedPath);
+    end else
+      Application.Terminate;
+  finally
+    FreeAndNil(Start);
+  end;
 
   Application.Run;
 end.
