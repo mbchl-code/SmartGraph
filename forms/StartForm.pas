@@ -70,9 +70,6 @@ procedure AddRecentFile(const BaseName: string);
 { Создание файлов шаблонов при первом запуске }
 procedure EnsureTemplatesExist;
 
-var
-  StartForm: TStartForm;
-
 implementation
 
 {$R *.dfm}
