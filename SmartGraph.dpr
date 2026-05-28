@@ -24,7 +24,8 @@ uses
   Vcl.Themes,
   Vcl.Styles,
   Winapi.Windows,
-  System.SysUtils;
+  System.SysUtils,
+  System.UITypes;
 
 {$R *.res}
 
