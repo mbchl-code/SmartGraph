@@ -35,7 +35,7 @@ type
     procedure PnlSideMouseLeave(Sender: TObject);
     procedure PnlSideClick(Sender: TObject);
     procedure LbRecentDrawItem(Control: TWinControl; Index: Integer;
-      Rect: TRect; State: TOwnerDrawState);
+      ItemRect: TRect; State: TOwnerDrawState);
     procedure LbRecentDblClick(Sender: TObject);
     procedure LbRecentOpenDblClick(Sender: TObject);
     procedure PbTemplatesPaint(Sender: TObject);
@@ -469,7 +469,7 @@ begin
 end;
 
 procedure TStartForm.LbRecentDrawItem(Control: TWinControl; Index: Integer;
-  Rect: TRect; State: TOwnerDrawState);
+  ItemRect: TRect; State: TOwnerDrawState);
 var
   LB      : TListBox;
   C       : TCanvas;
@@ -488,20 +488,20 @@ begin
     C.Brush.Color := RGB(229, 241, 255)
   else
     C.Brush.Color := clWhite;
-  C.FillRect(Rect);
+  C.FillRect(ItemRect);
 
   // Иконка файла (просто синий квадратик)
   C.Brush.Color := RGB(30, 120, 215);
   C.Pen.Style   := psClear;
-  C.FillRect(Rect(Rect.Left + 4, Rect.Top + 8, Rect.Left + 36, Rect.Top + 48));
+  C.FillRect(Rect(ItemRect.Left + 4, ItemRect.Top + 8, ItemRect.Left + 36, ItemRect.Top + 48));
   C.Brush.Style := bsClear;
   C.Pen.Style   := psSolid;
   C.Pen.Color   := RGB(13, 71, 161);
   C.Pen.Width   := 1;
-  C.Rectangle(Rect.Left + 4, Rect.Top + 8, Rect.Left + 36, Rect.Top + 48);
+  C.Rectangle(ItemRect.Left + 4, ItemRect.Top + 8, ItemRect.Left + 36, ItemRect.Top + 48);
 
   // Имя файла (жирный)
-  TxtR := Rect(Rect.Left + 48, Rect.Top + 8, Rect.Right - 100, Rect.Top + 28);
+  TxtR := Rect(ItemRect.Left + 48, ItemRect.Top + 8, ItemRect.Right - 100, ItemRect.Top + 28);
   C.Font.Name  := 'Segoe UI';
   C.Font.Size  := 11;
   C.Font.Style := [fsBold];
@@ -509,7 +509,7 @@ begin
   C.TextRect(TxtR, Name, [tfEndEllipsis, tfSingleLine, tfVerticalCenter]);
 
   // Путь серым
-  TxtR := Rect(Rect.Left + 48, Rect.Top + 28, Rect.Right - 100, Rect.Top + 50);
+  TxtR := Rect(ItemRect.Left + 48, ItemRect.Top + 28, ItemRect.Right - 100, ItemRect.Top + 50);
   C.Font.Size  := 9;
   C.Font.Style := [];
   C.Font.Color := clGray;
@@ -517,15 +517,15 @@ begin
 
   // Дата справа
   DateStr := FileDateStr(Path);
-  TxtR    := Rect(Rect.Right - 96, Rect.Top + 8, Rect.Right - 4, Rect.Top + 50);
+  TxtR    := Rect(ItemRect.Right - 96, ItemRect.Top + 8, ItemRect.Right - 4, ItemRect.Top + 50);
   C.Font.Color := clGray;
   C.TextRect(TxtR, DateStr, [tfRight, tfSingleLine, tfVerticalCenter]);
 
   // Разделитель
   C.Pen.Color := RGB(240, 240, 240);
   C.Pen.Width := 1;
-  C.MoveTo(Rect.Left, Rect.Bottom - 1);
-  C.LineTo(Rect.Right, Rect.Bottom - 1);
+  C.MoveTo(ItemRect.Left, ItemRect.Bottom - 1);
+  C.LineTo(ItemRect.Right, ItemRect.Bottom - 1);
 end;
 
 procedure TStartForm.OpenFilePath(const BaseName: string);
