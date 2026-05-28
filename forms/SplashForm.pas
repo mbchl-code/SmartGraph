@@ -17,8 +17,8 @@ type
     FTargetProgress: Integer;
     FStatusText: string;
     procedure GradFill(ACanvas: TCanvas; ARect: TRect;
-      C1, C2: COLORREF; Horizontal: Boolean);
-    procedure DrawAppIcon(ACanvas: TCanvas; X, Y, Sz: Integer);
+      C1, C2: COLORREF; Horiz: Boolean);
+    procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
   protected
     procedure CreateParams(var Params: TCreateParams); override;
   public
@@ -29,26 +29,21 @@ implementation
 
 {$R *.dfm}
 
-{ Размеры и позиции }
 const
-  FW         = 520;
-  FH         = 300;
-  MARGIN     = 36;
-  FOOTER_Y   = 242;
-  ICON_SZ    = 68;
-  ICON_X     = 36;
-  ICON_Y     = 87;
-  TEXT_X     = ICON_X + ICON_SZ + 18;
+  FW     = 480;
+  FH     = 270;
+  HDR_H  = 152; // высота синего заголовка
+  BAR_H  = 7;   // высота прогресс-бара внизу
 
-{ Узлы иконки-графа (координаты внутри квадрата иконки) }
-  NX: array[0..3] of Integer = (13, 53, 14, 52);
-  NY: array[0..3] of Integer = (17, 13, 51, 50);
-
-{ Добавляем системную тень (CS_DROPSHADOW) к безрамочному окну }
 procedure TSplashForm.CreateParams(var Params: TCreateParams);
 begin
   inherited;
   Params.WindowClass.Style := Params.WindowClass.Style or CS_DROPSHADOW;
+end;
+
+procedure TSplashForm.WMEraseBkgnd(var Msg: TWMEraseBkgnd);
+begin
+  Msg.Result := 1; // отключаем мигание: фон рисуем сами в OnPaint
 end;
 
 procedure TSplashForm.FormCreate(Sender: TObject);
@@ -66,7 +61,6 @@ begin
   Application.ProcessMessages;
 end;
 
-{ Плавное приближение текущего прогресса к целевому (60 fps) }
 procedure TSplashForm.AnimTimerFire(Sender: TObject);
 var
   Prev: Double;
@@ -83,19 +77,16 @@ begin
     Invalidate;
 end;
 
-{ Заливка прямоугольника линейным градиентом }
 procedure TSplashForm.GradFill(ACanvas: TCanvas; ARect: TRect;
-  C1, C2: COLORREF; Horizontal: Boolean);
+  C1, C2: COLORREF; Horiz: Boolean);
 var
   i, Total: Integer;
   R, G, B: Integer;
 begin
-  if Horizontal then
-    Total := ARect.Right - ARect.Left
-  else
-    Total := ARect.Bottom - ARect.Top;
+  if Horiz then Total := ARect.Right - ARect.Left
+  else Total := ARect.Bottom - ARect.Top;
   if Total <= 0 then Exit;
-  ACanvas.Pen.Style := psClear;
+  ACanvas.Pen.Style  := psClear;
   ACanvas.Brush.Style := bsSolid;
   for i := 0 to Total - 1 do
   begin
@@ -107,14 +98,13 @@ begin
            MulDiv(Integer(GetGValue(C2)) - Integer(GetGValue(C1)), i, Total - 1);
       B := Integer(GetBValue(C1)) +
            MulDiv(Integer(GetBValue(C2)) - Integer(GetBValue(C1)), i, Total - 1);
-    end else
+    end
+    else
     begin
-      R := GetRValue(C1);
-      G := GetGValue(C1);
-      B := GetBValue(C1);
+      R := GetRValue(C1); G := GetGValue(C1); B := GetBValue(C1);
     end;
     ACanvas.Brush.Color := RGB(R, G, B);
-    if Horizontal then
+    if Horiz then
       ACanvas.FillRect(Rect(ARect.Left + i, ARect.Top,
                             ARect.Left + i + 1, ARect.Bottom))
     else
@@ -124,113 +114,86 @@ begin
   ACanvas.Pen.Style := psSolid;
 end;
 
-{ Иконка-граф: синий градиентный квадрат с белыми узлами и рёбрами }
-procedure TSplashForm.DrawAppIcon(ACanvas: TCanvas; X, Y, Sz: Integer);
-const
-  NODE_R = 5;
-var
-  i: Integer;
-begin
-  // Фон иконки: градиент сверху (#1E88E5) вниз (#0D47A1)
-  GradFill(ACanvas, Rect(X, Y, X + Sz, Y + Sz),
-    RGB(30, 136, 229), RGB(13, 71, 161), False);
-
-  // Рёбра графа белым
-  ACanvas.Pen.Color := clWhite;
-  ACanvas.Pen.Width := 2;
-  ACanvas.Pen.Style := psSolid;
-  ACanvas.MoveTo(X + NX[0], Y + NY[0]); ACanvas.LineTo(X + NX[1], Y + NY[1]);
-  ACanvas.MoveTo(X + NX[0], Y + NY[0]); ACanvas.LineTo(X + NX[2], Y + NY[2]);
-  ACanvas.MoveTo(X + NX[1], Y + NY[1]); ACanvas.LineTo(X + NX[3], Y + NY[3]);
-  ACanvas.MoveTo(X + NX[2], Y + NY[2]); ACanvas.LineTo(X + NX[3], Y + NY[3]);
-  ACanvas.MoveTo(X + NX[0], Y + NY[0]); ACanvas.LineTo(X + NX[3], Y + NY[3]);
-
-  // Узлы: белые кружки с синей обводкой
-  ACanvas.Pen.Width := 1;
-  ACanvas.Pen.Color := RGB(13, 71, 161);
-  ACanvas.Brush.Color := clWhite;
-  ACanvas.Brush.Style := bsSolid;
-  for i := 0 to 3 do
-    ACanvas.Ellipse(X + NX[i] - NODE_R, Y + NY[i] - NODE_R,
-                    X + NX[i] + NODE_R, Y + NY[i] + NODE_R);
-end;
-
-{ Основная отрисовка }
 procedure TSplashForm.FormPaint(Sender: TObject);
 var
   R: TRect;
-  ProgW, ProgFill: Integer;
+  IconSz, IconX, IconY: Integer;
+  ProgFill, TxtW: Integer;
   PctStr: string;
 begin
-  // Белый фон
+  // === ЗАГОЛОВОК: синий градиент сверху вниз ===
+  GradFill(Canvas, Rect(0, 0, FW, HDR_H),
+    RGB(30, 120, 215), RGB(10, 70, 158), False);
+
+  // === ПОДВАЛ: светлый фон ===
+  Canvas.Pen.Style  := psClear;
   Canvas.Brush.Style := bsSolid;
-  Canvas.Brush.Color := clWhite;
-  Canvas.Pen.Style   := psClear;
-  Canvas.FillRect(Rect(0, 0, FW, FH));
+  Canvas.Brush.Color := RGB(242, 246, 252);
+  Canvas.FillRect(Rect(0, HDR_H, FW, FH));
 
-  // Подвал (очень светло-серый)
-  Canvas.Brush.Color := RGB(248, 249, 250);
-  Canvas.FillRect(Rect(0, FOOTER_Y, FW, FH));
-
-  // Разделительная линия
+  // Разделитель
   Canvas.Pen.Style := psSolid;
-  Canvas.Pen.Color := RGB(218, 220, 224);
   Canvas.Pen.Width := 1;
-  Canvas.MoveTo(0, FOOTER_Y);
-  Canvas.LineTo(FW, FOOTER_Y);
+  Canvas.Pen.Color := RGB(8, 55, 130);
+  Canvas.MoveTo(0, HDR_H);
+  Canvas.LineTo(FW, HDR_H);
 
-  // Граница окна
+  // Граница окна (тёмно-синяя, 1px)
   Canvas.Brush.Style := bsClear;
-  Canvas.Pen.Color   := RGB(189, 193, 198);
+  Canvas.Pen.Color   := RGB(6, 45, 110);
   Canvas.Rectangle(0, 0, FW, FH);
 
-  // Иконка
-  DrawAppIcon(Canvas, ICON_X, ICON_Y, ICON_SZ);
+  // === ИКОНКА: берём из ресурсов приложения ===
+  IconSz := 72;
+  IconX  := (FW - IconSz) div 2;
+  IconY  := 16;
+  if Application.Icon.Handle <> 0 then
+    DrawIconEx(Canvas.Handle, IconX, IconY,
+      Application.Icon.Handle, IconSz, IconSz, 0, 0, DI_NORMAL);
 
-  // Название приложения
+  // === НАЗВАНИЕ ПРИЛОЖЕНИЯ (белое, по центру, внизу заголовка) ===
   Canvas.Brush.Style := bsClear;
   Canvas.Font.Name   := 'Segoe UI';
-  Canvas.Font.Size   := 26;
+  Canvas.Font.Size   := 21;
   Canvas.Font.Style  := [fsBold];
-  Canvas.Font.Color  := RGB(26, 26, 26);
-  Canvas.TextOut(TEXT_X, ICON_Y + 4, 'SmartGraph');
+  Canvas.Font.Color  := clWhite;
+  TxtW := Canvas.TextWidth('SmartGraph');
+  Canvas.TextOut((FW - TxtW) div 2, IconY + IconSz + 10, 'SmartGraph');
 
-  // Подзаголовок
-  Canvas.Font.Size  := 11;
-  Canvas.Font.Style := [];
-  Canvas.Font.Color := RGB(117, 117, 117);
-  Canvas.TextOut(TEXT_X, ICON_Y + 46, 'Инструмент для задач');
-  Canvas.TextOut(TEXT_X, ICON_Y + 65, 'на графах');
-
-  // Версия (правый верхний угол белой области)
-  Canvas.Font.Size  := 9;
-  Canvas.Font.Color := RGB(189, 193, 198);
-  Canvas.TextOut(FW - MARGIN - Canvas.TextWidth('v 1.0'), 18, 'v 1.0');
-
-  // Текст статуса в подвале
+  // === ПОДЗАГОЛОВОК (по центру, подвал) ===
   Canvas.Font.Size  := 10;
-  Canvas.Font.Color := RGB(117, 117, 117);
-  Canvas.TextOut(MARGIN, FOOTER_Y + 10, FStatusText);
+  Canvas.Font.Style := [];
+  Canvas.Font.Color := RGB(85, 115, 165);
+  TxtW := Canvas.TextWidth('Инструмент для задач на графах');
+  Canvas.TextOut((FW - TxtW) div 2, HDR_H + 14, 'Инструмент для задач на графах');
 
-  // Процент (выравнивание вправо)
+  // Версия справа на той же строке
+  Canvas.Font.Size  := 9;
+  Canvas.Font.Color := RGB(160, 185, 220);
+  Canvas.TextOut(FW - 28 - Canvas.TextWidth('v 1.0'), HDR_H + 15, 'v 1.0');
+
+  // === СТАТУС И ПРОЦЕНТ ===
+  Canvas.Font.Size  := 9;
+  Canvas.Font.Color := RGB(100, 130, 175);
+  Canvas.TextOut(24, HDR_H + 46, FStatusText);
+
   PctStr := Format('%d%%', [Round(FCurrentProgress)]);
-  Canvas.TextOut(FW - MARGIN - Canvas.TextWidth(PctStr), FOOTER_Y + 10, PctStr);
+  Canvas.TextOut(FW - 28 - Canvas.TextWidth(PctStr), HDR_H + 46, PctStr);
 
-  // Трек прогресс-бара
-  R := Rect(MARGIN, FOOTER_Y + 34, FW - MARGIN, FOOTER_Y + 44);
+  // === ПРОГРЕСС-БАР: во всю ширину, 7px снизу ===
+  // Трек (тёмно-синий, почти незаметный)
+  R := Rect(0, FH - BAR_H, FW, FH);
   Canvas.Pen.Style   := psClear;
   Canvas.Brush.Style := bsSolid;
-  Canvas.Brush.Color := RGB(224, 224, 224);
+  Canvas.Brush.Color := RGB(180, 205, 235);
   Canvas.FillRect(R);
 
-  // Заполнение прогресс-бара (синий градиент слева направо)
-  ProgW    := FW - MARGIN * 2;
-  ProgFill := Round(ProgW * FCurrentProgress / 100);
+  // Заполнение (светло-голубой → синий)
+  ProgFill := Round(FW * FCurrentProgress / 100);
   if ProgFill > 0 then
   begin
-    R := Rect(MARGIN, FOOTER_Y + 34, MARGIN + ProgFill, FOOTER_Y + 44);
-    GradFill(Canvas, R,
-      RGB(30, 136, 229), RGB(21, 101, 192), True);
+    R := Rect(0, FH - BAR_H, ProgFill, FH);
+    GradFill(Canvas, R, RGB(95, 185, 255), RGB(30, 120, 215), True);
   end;
 
   Canvas.Pen.Style := psSolid;

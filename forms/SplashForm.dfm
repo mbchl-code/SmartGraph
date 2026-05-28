@@ -3,8 +3,8 @@ object SplashForm: TSplashForm
   Top = 0
   BorderStyle = bsNone
   Caption = ''
-  ClientHeight = 300
-  ClientWidth = 520
+  ClientHeight = 270
+  ClientWidth = 480
   Color = clWhite
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -22,7 +22,7 @@ object SplashForm: TSplashForm
     Enabled = False
     Interval = 16
     OnTimer = AnimTimerFire
-    Left = 464
+    Left = 432
     Top = 8
   end
 end
