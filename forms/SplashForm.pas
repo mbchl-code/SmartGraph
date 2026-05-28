@@ -25,9 +25,6 @@ type
     procedure SetProgress(AValue: Integer; const AMessage: string);
   end;
 
-var
-  SplashForm: TSplashForm;
-
 implementation
 
 {$R *.dfm}
