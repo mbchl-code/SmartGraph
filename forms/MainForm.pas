@@ -336,6 +336,8 @@ const
 { ===== Initialisation ===== }
 
 procedure TMainForm.FormCreate(Sender: TObject);
+var
+  IconPath: string;
 begin
   HeadCreate(FMainList);
   FBuffer      := TBitmap.Create;
@@ -386,6 +388,14 @@ begin
   SetMode(emAddVertex);
   Caption := 'SmartGraph';
   AdjustSidePanelHeights;
+
+  { Явно загружаем иконку — .res может не содержать актуальный MAINICON }
+  IconPath := ExtractFilePath(Application.ExeName) + 'SmartGraph_Icon1.ico';
+  if FileExists(IconPath) then
+  begin
+    Application.Icon.LoadFromFile(IconPath);
+    Icon.Assign(Application.Icon);
+  end;
 end;
 
 procedure TMainForm.AdjustSidePanelHeights;
