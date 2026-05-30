@@ -286,6 +286,7 @@ type
     procedure InsertTopology(TopoType, N: Integer);
     procedure ApplyTheme(Idx: Integer);
     procedure FitGraph;
+    procedure CenterGraph;
     procedure ShowStats;
     procedure CheckConnectivity;
     procedure DetectCycles;
@@ -909,7 +910,7 @@ begin
     FModified    := False;
     FNextName    := GetVertexCount(FMainList) + 1;
     RefreshCbx;
-    FitGraph;
+    CenterGraph;
   except
     on E: Exception do
       ShowMessage('Ошибка открытия: ' + E.Message);
@@ -2459,6 +2460,31 @@ begin
     FOffsetX := Round(PaintBox1.Width  / 2 - ((MinX + MaxX) / 2) * FZoom);
     FOffsetY := Round(PaintBox1.Height / 2 - ((MinY + MaxY) / 2) * FZoom);
   end;
+  UpdateZoomStatus;
+  Redraw;
+end;
+
+procedure TMainForm.CenterGraph;
+var
+  CurList    : PList;
+  MinX, MaxX : Integer;
+  MinY, MaxY : Integer;
+begin
+  if GetVertexCount(FMainList) = 0 then Exit;
+  MinX := MaxInt; MaxX := -MaxInt;
+  MinY := MaxInt; MaxY := -MaxInt;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    if CurList^.Vertex^.X < MinX then MinX := CurList^.Vertex^.X;
+    if CurList^.Vertex^.X > MaxX then MaxX := CurList^.Vertex^.X;
+    if CurList^.Vertex^.Y < MinY then MinY := CurList^.Vertex^.Y;
+    if CurList^.Vertex^.Y > MaxY then MaxY := CurList^.Vertex^.Y;
+    CurList := CurList^.Next;
+  end;
+  FZoom    := 1.0;
+  FOffsetX := PaintBox1.Width  div 2 - (MinX + MaxX) div 2;
+  FOffsetY := PaintBox1.Height div 2 - (MinY + MaxY) div 2;
   UpdateZoomStatus;
   Redraw;
 end;

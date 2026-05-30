@@ -63,6 +63,7 @@ begin
   try
     if Start.ShowModal = mrOk then
     begin
+      SMainForm.Show;
       if Start.Action in [saTemplate, saOpen] then
         SMainForm.LoadFromPath(Start.SelectedPath);
     end else
