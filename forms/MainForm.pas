@@ -1869,17 +1869,33 @@ end;
 
 procedure TMainForm.InsertTopology(TopoType, N: Integer);
 var
-  CX, CY   : Integer;
-  R        : Integer;
-  Angle    : Double;
-  i, j     : Integer;
-  FirstName: Integer;
-  V        : TVertex;
-  E        : TEdge;
+  CX, CY    : Integer;
+  VisLeft   : Integer;
+  VisRight  : Integer;
+  VisBottom : Integer;
+  SX, SY    : Integer;
+  R         : Integer;
+  Angle     : Double;
+  i, j      : Integer;
+  FirstName : Integer;
+  V         : TVertex;
+  E         : TEdge;
 begin
   SaveSnapshot;
-  CX := Round((PaintBox1.Width  / 2 - FOffsetX) / FZoom);
-  CY := Round((PaintBox1.Height / 2 - FOffsetY) / FZoom);
+  { Centre of the visible canvas area (excluding overlaid panels) }
+  VisLeft   := 0;
+  VisRight  := PaintBox1.Width;
+  VisBottom := PaintBox1.Height;
+  if PanelLeft.Visible  then VisLeft   := Max(VisLeft,   PanelLeft.Left  + PanelLeft.Width);
+  if PanelGripL.Visible then VisLeft   := Max(VisLeft,   PanelGripL.Left + PanelGripL.Width);
+  if PanelRight.Visible then VisRight  := Min(VisRight,  PanelRight.Left);
+  if PanelGripR.Visible then VisRight  := Min(VisRight,  PanelGripR.Left);
+  if PanelStep.Visible  then VisBottom := Min(VisBottom, PanelStep.Top);
+  if PanelGripB.Visible then VisBottom := Min(VisBottom, PanelGripB.Top);
+  SX := (VisLeft + VisRight) div 2;
+  SY := VisBottom div 2;
+  CX := Round((SX - FOffsetX) / FZoom);
+  CY := Round((SY - FOffsetY) / FZoom);
   R  := 150;
   FirstName := FNextName;
   FillChar(V, SizeOf(V), 0);
