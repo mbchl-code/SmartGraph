@@ -18,6 +18,7 @@ object MainForm: TMainForm
   OnDestroy = FormDestroy
   OnKeyDown = FormKeyDown
   OnMouseWheel = FormMouseWheel
+  OnResize = FormResize
   DesignSize = (
     1058
     693)

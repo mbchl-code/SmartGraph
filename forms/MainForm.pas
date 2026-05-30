@@ -149,6 +149,7 @@ type
 
     { ---- Event handlers ---- }
     procedure FormCreate(Sender: TObject);
+    procedure FormResize(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -261,6 +262,7 @@ type
     FRedoStack    : array of TGraphSnapshot;
     FBgColor      : TColor;
 
+    procedure AdjustSidePanelHeights;
     procedure Redraw;
     procedure DrawBuffer;
     function  GetSelectedEdge: PEdge;
@@ -355,6 +357,22 @@ begin
 
   SetMode(emAddVertex);
   Caption := 'SmartGraph';
+  AdjustSidePanelHeights;
+end;
+
+procedure TMainForm.AdjustSidePanelHeights;
+var H: Integer;
+begin
+  H := ClientHeight - StatusBar1.Height;
+  PanelLeft.Height  := H;
+  PanelGripL.Height := H;
+  PanelRight.Height := H;
+  PanelGripR.Height := H;
+end;
+
+procedure TMainForm.FormResize(Sender: TObject);
+begin
+  AdjustSidePanelHeights;
 end;
 
 procedure TMainForm.FormDestroy(Sender: TObject);
