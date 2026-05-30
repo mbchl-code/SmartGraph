@@ -1880,18 +1880,21 @@ var
   FirstName : Integer;
   V         : TVertex;
   E         : TEdge;
+  MinX, MaxX, MinY, MaxY : Integer;
+  GW, GH    : Integer;
+  ZX, ZY, NZ: Double;
+  Cur       : PList;
+  Pad       : Integer;
 begin
   SaveSnapshot;
-  { Centre of the visible canvas area (excluding overlaid panels) }
+  { Bounds of visible canvas (side panels overlay PaintBox1; bottom panels are below it) }
   VisLeft   := 0;
   VisRight  := PaintBox1.Width;
   VisBottom := PaintBox1.Height;
-  if PanelLeft.Visible  then VisLeft   := Max(VisLeft,   PanelLeft.Left  + PanelLeft.Width);
-  if PanelGripL.Visible then VisLeft   := Max(VisLeft,   PanelGripL.Left + PanelGripL.Width);
-  if PanelRight.Visible then VisRight  := Min(VisRight,  PanelRight.Left);
-  if PanelGripR.Visible then VisRight  := Min(VisRight,  PanelGripR.Left);
-  if PanelStep.Visible  then VisBottom := Min(VisBottom, PanelStep.Top);
-  if PanelGripB.Visible then VisBottom := Min(VisBottom, PanelGripB.Top);
+  if PanelLeft.Visible  then VisLeft  := Max(VisLeft,  PanelLeft.Left  + PanelLeft.Width);
+  if PanelGripL.Visible then VisLeft  := Max(VisLeft,  PanelGripL.Left + PanelGripL.Width);
+  if PanelRight.Visible then VisRight := Min(VisRight, PanelRight.Left);
+  if PanelGripR.Visible then VisRight := Min(VisRight, PanelGripR.Left);
   SX := (VisLeft + VisRight) div 2;
   SY := VisBottom div 2;
   CX := Round((SX - FOffsetX) / FZoom);
@@ -1987,6 +1990,37 @@ begin
   end;
   FModified := True;
   RefreshCbx;
+
+  { Fit the viewport to the newly inserted nodes so they are always centered
+    and fully visible regardless of the current zoom / offset. }
+  Pad  := 60;
+  MinX := MaxInt; MaxX := -MaxInt; MinY := MaxInt; MaxY := -MaxInt;
+  Cur  := FMainList;
+  while Cur <> nil do
+  begin
+    if Cur^.Vertex^.Name >= FirstName then
+    begin
+      if Cur^.Vertex^.X < MinX then MinX := Cur^.Vertex^.X;
+      if Cur^.Vertex^.X > MaxX then MaxX := Cur^.Vertex^.X;
+      if Cur^.Vertex^.Y < MinY then MinY := Cur^.Vertex^.Y;
+      if Cur^.Vertex^.Y > MaxY then MaxY := Cur^.Vertex^.Y;
+    end;
+    Cur := Cur^.Next;
+  end;
+  GW := MaxX - MinX;
+  GH := MaxY - MinY;
+  if (GW > 0) or (GH > 0) then
+  begin
+    ZX := (VisRight - VisLeft - 2 * Pad) / Max(GW, 1);
+    ZY := (VisBottom          - 2 * Pad) / Max(GH, 1);
+    NZ := Min(ZX, ZY);
+    if NZ > 4.0 then NZ := 4.0;
+    if NZ < 0.1 then NZ := 0.1;
+    FZoom    := NZ;
+  end;
+  FOffsetX := Round(SX - (MinX + MaxX) / 2.0 * FZoom);
+  FOffsetY := Round(SY - (MinY + MaxY) / 2.0 * FZoom);
+  UpdateZoomStatus;
   Redraw;
 end;
 
