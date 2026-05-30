@@ -4,18 +4,21 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes,
-  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls;
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls,
+  Vcl.Imaging.pngimage;
 
 type
   TSplashForm = class(TForm)
     AnimTimer: TTimer;
     procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
     procedure FormPaint(Sender: TObject);
     procedure AnimTimerFire(Sender: TObject);
   private
     FCurrentProgress: Double;
     FTargetProgress: Integer;
     FStatusText: string;
+    FLogoPng: TPngImage;
     procedure GradFill(ACanvas: TCanvas; ARect: TRect;
       C1, C2: COLORREF; Horiz: Boolean);
     procedure WMEraseBkgnd(var Msg: TWMEraseBkgnd); message WM_ERASEBKGND;
@@ -28,6 +31,27 @@ type
 implementation
 
 {$R *.dfm}
+
+{ Вычисляет прямоугольник для рисования PNG с сохранением пропорций
+  внутри области (AX, AY, AX+AW, AY+AH), центрируя по обеим осям. }
+function PngFitRect(AX, AY, AW, AH, PW, PH: Integer): TRect;
+var
+  DW, DH: Integer;
+begin
+  if PW * AH > PH * AW then
+  begin
+    DW := AW;
+    DH := MulDiv(PH, AW, PW);
+  end else
+  begin
+    DH := AH;
+    DW := MulDiv(PW, AH, PH);
+  end;
+  Result.Left   := AX + (AW - DW) div 2;
+  Result.Top    := AY + (AH - DH) div 2;
+  Result.Right  := Result.Left + DW;
+  Result.Bottom := Result.Top  + DH;
+end;
 
 const
   FW     = 480;
@@ -52,6 +76,18 @@ begin
   FTargetProgress  := 0;
   FStatusText      := #1048#1085#1080#1094#1080#1072#1083#1080#1079#1072#1094#1080#1103'...';
   AnimTimer.Enabled := True;
+
+  FLogoPng := TPngImage.Create;
+  try
+    FLogoPng.LoadFromFile(ExtractFilePath(Application.ExeName) + 'SmartGraph_Pict.png');
+  except
+    FreeAndNil(FLogoPng);
+  end;
+end;
+
+procedure TSplashForm.FormDestroy(Sender: TObject);
+begin
+  FreeAndNil(FLogoPng);
 end;
 
 procedure TSplashForm.SetProgress(AValue: Integer; const AMessage: string);
@@ -143,13 +179,14 @@ begin
   Canvas.Pen.Color   := RGB(6, 45, 110);
   Canvas.Rectangle(0, 0, FW, FH);
 
-  // === ИКОНКА: берём из ресурсов приложения ===
+  // === ЛОГОТИП ===
   IconSz := 72;
   IconX  := (FW - IconSz) div 2;
   IconY  := 16;
-  if Application.Icon.Handle <> 0 then
-    DrawIconEx(Canvas.Handle, IconX, IconY,
-      Application.Icon.Handle, IconSz, IconSz, 0, 0, DI_NORMAL);
+  if Assigned(FLogoPng) and (FLogoPng.Width > 0) then
+    FLogoPng.Draw(Canvas,
+      PngFitRect(IconX, IconY, IconSz, IconSz,
+                 FLogoPng.Width, FLogoPng.Height));
 
   // === НАЗВАНИЕ ПРИЛОЖЕНИЯ (белое, по центру, внизу заголовка) ===
   Canvas.Brush.Style := bsClear;

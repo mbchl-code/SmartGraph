@@ -15,6 +15,7 @@ object SplashForm: TSplashForm
   Position = poScreenCenter
   StyleElements = []
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   OnPaint = FormPaint
   PixelsPerInch = 96
   TextHeight = 15

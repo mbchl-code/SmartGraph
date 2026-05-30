@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls, Vcl.StdCtrls,
-  Vcl.Dialogs, IniFiles, GraphTypes;
+  Vcl.Dialogs, IniFiles, GraphTypes, Vcl.Imaging.pngimage;
 
 type
   TStartAction = (saNew, saTemplate, saOpen);
@@ -29,6 +29,7 @@ type
     DlgOpen      : TOpenDialog;
 
     procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure PnlSidePaint(Sender: TObject);
     procedure PnlSideMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -52,6 +53,7 @@ type
     FPbSide        : TPaintBox; // рисуем сайдбар здесь (TPanel.Canvas закрыт)
 
     FTemplatePaths : array[0..11] of string;
+    FLogoPng       : TPngImage;
 
     procedure SwitchSection(Idx: Integer);
     procedure LoadRecentToListBox(LB: TListBox);
@@ -74,6 +76,25 @@ procedure EnsureTemplatesExist;
 implementation
 
 {$R *.dfm}
+
+function PngFitRect(AX, AY, AW, AH, PW, PH: Integer): TRect;
+var
+  DW, DH: Integer;
+begin
+  if PW * AH > PH * AW then
+  begin
+    DW := AW;
+    DH := MulDiv(PH, AW, PW);
+  end else
+  begin
+    DH := AH;
+    DW := MulDiv(PW, AH, PH);
+  end;
+  Result.Left   := AX + (AW - DW) div 2;
+  Result.Top    := AY + (AH - DH) div 2;
+  Result.Right  := Result.Left + DW;
+  Result.Bottom := Result.Top  + DH;
+end;
 
 { ===== Константы ===== }
 const
@@ -538,6 +559,18 @@ begin
   finally
     Recent.Free;
   end;
+
+  FLogoPng := TPngImage.Create;
+  try
+    FLogoPng.LoadFromFile(ExtractFilePath(Application.ExeName) + 'SmartGraph_Pict.png');
+  except
+    FreeAndNil(FLogoPng);
+  end;
+end;
+
+procedure TStartForm.FormDestroy(Sender: TObject);
+begin
+  FreeAndNil(FLogoPng);
 end;
 
 procedure TStartForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -585,10 +618,11 @@ begin
   C.Pen.Style   := psClear;
   C.FillRect(Rect(0, 0, FPbSide.Width, FPbSide.Height));
 
-  // Иконка приложения
-  if Application.Icon.Handle <> 0 then
-    DrawIconEx(C.Handle, (FPbSide.Width - 56) div 2, 22,
-      Application.Icon.Handle, 56, 56, 0, 0, DI_NORMAL);
+  // Логотип
+  if Assigned(FLogoPng) and (FLogoPng.Width > 0) then
+    FLogoPng.Draw(C,
+      PngFitRect((FPbSide.Width - 56) div 2, 22, 56, 56,
+                 FLogoPng.Width, FLogoPng.Height));
 
   // Название
   C.Brush.Style := bsClear;

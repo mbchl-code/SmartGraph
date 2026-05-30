@@ -15,6 +15,7 @@ object StartForm: TStartForm
   Position = poScreenCenter
   StyleElements = []
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   OnKeyDown = FormKeyDown
   TextHeight = 15
   object LblClose: TLabel
