@@ -510,6 +510,10 @@ begin
   FTemplatePaths[10] := ExeDir + 'Templates\bipartite';
   FTemplatePaths[11] := ExeDir + 'Templates\ladder';
 
+  // Двойная буферизация — устраняет мерцание при перерисовке
+  PnlSide.DoubleBuffered   := True;
+  PnlCreate.DoubleBuffered := True;
+
   // Сайдбар: TPanel.Canvas защищён, поэтому рисуем через TPaintBox поверх панели
   PnlSide.Color := SIDE_BG;
   PnlSep.Color  := SIDE_SEP;
@@ -564,12 +568,16 @@ const
   LABELS : array[0..NAV_COUNT - 1] of string =
     (#1043#1083#1072#1074#1085#1072#1103, #1057#1086#1079#1076#1072#1090#1100, #1054#1090#1082#1088#1099#1090#1100);
 var
-  C  : TCanvas;
-  i  : Integer;
-  Y  : Integer;
-  TW : Integer;
+  Bmp : TBitmap;
+  C   : TCanvas;
+  i   : Integer;
+  Y   : Integer;
+  TW  : Integer;
 begin
-  C := FPbSide.Canvas;
+  Bmp := TBitmap.Create;
+  try
+  Bmp.SetSize(FPbSide.Width, FPbSide.Height);
+  C := Bmp.Canvas;
   C.Brush.Style := bsSolid;
 
   // Фон
@@ -630,6 +638,10 @@ begin
   end;
 
   C.Pen.Style := psSolid;
+  FPbSide.Canvas.Draw(0, 0, Bmp);
+  finally
+    Bmp.Free;
+  end;
 end;
 
 procedure TStartForm.PnlSideMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -1096,17 +1108,23 @@ end;
 
 procedure TStartForm.PbTemplatesPaint(Sender: TObject);
 var
-  i : Integer;
-  R : TRect;
+  i   : Integer;
+  R   : TRect;
+  Bmp : TBitmap;
 begin
-  PbTemplates.Canvas.Brush.Color := clWhite;
-  PbTemplates.Canvas.FillRect(Rect(0, 0,
-    PbTemplates.Width, PbTemplates.Height));
-
-  for i := 0 to TMPL_COUNT - 1 do
-  begin
-    R := CardRect(i);
-    DrawCard(PbTemplates.Canvas, i, R, i = FHoverCard);
+  Bmp := TBitmap.Create;
+  try
+    Bmp.SetSize(PbTemplates.Width, PbTemplates.Height);
+    Bmp.Canvas.Brush.Color := clWhite;
+    Bmp.Canvas.FillRect(Rect(0, 0, Bmp.Width, Bmp.Height));
+    for i := 0 to TMPL_COUNT - 1 do
+    begin
+      R := CardRect(i);
+      DrawCard(Bmp.Canvas, i, R, i = FHoverCard);
+    end;
+    PbTemplates.Canvas.Draw(0, 0, Bmp);
+  finally
+    Bmp.Free;
   end;
 end;
 
