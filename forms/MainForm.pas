@@ -295,6 +295,7 @@ type
     procedure AppMessage(var Msg: TMsg; var Handled: Boolean);
   public
     procedure LoadFromPath(const BaseName: string);
+    procedure LoadTemplate(const BaseName: string);
   end;
 
 var
@@ -914,6 +915,27 @@ begin
   except
     on E: Exception do
       ShowMessage('Ошибка открытия: ' + E.Message);
+  end;
+end;
+
+procedure TMainForm.LoadTemplate(const BaseName: string);
+begin
+  ClearList(FMainList);
+  FreeWays(FWays);
+  FSteps    := nil;
+  FStepIdx  := -1;
+  PanelStep.Visible := False;
+  MemoResults.Clear;
+  try
+    CreateFromFile(FMainList, BaseName);
+    FCurrentFile := '';   // шаблон не имеет пути сохранения
+    FModified    := False;
+    FNextName    := GetVertexCount(FMainList) + 1;
+    RefreshCbx;
+    CenterGraph;
+  except
+    on E: Exception do
+      ShowMessage('Ошибка загрузки шаблона: ' + E.Message);
   end;
 end;
 

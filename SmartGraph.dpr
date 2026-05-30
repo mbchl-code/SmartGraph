@@ -81,8 +81,10 @@ begin
       if Start.ShowModal = mrOk then
       begin
         SMainForm.Show;
-        if Start.Action in [saTemplate, saOpen] then
-          SMainForm.LoadFromPath(Start.SelectedPath);
+        if Start.Action = saOpen then
+          SMainForm.LoadFromPath(Start.SelectedPath)
+        else if Start.Action = saTemplate then
+          SMainForm.LoadTemplate(Start.SelectedPath);
       end else
         Application.Terminate;
     finally
