@@ -54,6 +54,7 @@ type
 
     FTemplatePaths : array[0..11] of string;
     FLogoPng       : TPngImage;
+    FFilePng       : TPngImage;
 
     procedure SwitchSection(Idx: Integer);
     procedure LoadRecentToListBox(LB: TListBox);
@@ -566,11 +567,19 @@ begin
   except
     FreeAndNil(FLogoPng);
   end;
+
+  FFilePng := TPngImage.Create;
+  try
+    FFilePng.LoadFromFile(ExtractFilePath(Application.ExeName) + 'SmartGraph_FilePict.png');
+  except
+    FreeAndNil(FFilePng);
+  end;
 end;
 
 procedure TStartForm.FormDestroy(Sender: TObject);
 begin
   FreeAndNil(FLogoPng);
+  FreeAndNil(FFilePng);
 end;
 
 procedure TStartForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -747,15 +756,11 @@ begin
     C.Brush.Color := clWhite;
   C.FillRect(ItemRect);
 
-  // Иконка файла (просто синий квадратик)
-  C.Brush.Color := RGB(30, 120, 215);
-  C.Pen.Style   := psClear;
-  C.FillRect(Rect(ItemRect.Left + 4, ItemRect.Top + 8, ItemRect.Left + 36, ItemRect.Top + 48));
-  C.Brush.Style := bsClear;
-  C.Pen.Style   := psSolid;
-  C.Pen.Color   := RGB(13, 71, 161);
-  C.Pen.Width   := 1;
-  C.Rectangle(ItemRect.Left + 4, ItemRect.Top + 8, ItemRect.Left + 36, ItemRect.Top + 48);
+  // Иконка файла
+  if Assigned(FFilePng) and (FFilePng.Width > 0) then
+    FFilePng.Draw(C,
+      PngFitRect(ItemRect.Left + 4, ItemRect.Top + 8, 32, 40,
+                 FFilePng.Width, FFilePng.Height));
 
   // Имя файла (жирный)
   TxtR := Rect(ItemRect.Left + 48, ItemRect.Top + 8, ItemRect.Right - 100, ItemRect.Top + 28);
