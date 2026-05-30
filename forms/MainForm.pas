@@ -258,9 +258,12 @@ type
     FPanSaveOX    : Integer;
     FPanSaveOY    : Integer;
 
-    FUndoStack    : array of TGraphSnapshot;
-    FRedoStack    : array of TGraphSnapshot;
-    FBgColor      : TColor;
+    FUndoStack        : array of TGraphSnapshot;
+    FRedoStack        : array of TGraphSnapshot;
+    FBgColor          : TColor;
+    FGestureZoomDist  : Int64;    { previous finger distance for pinch-zoom }
+    FPanGestureX      : Integer;  { previous gesture centroid X (screen) }
+    FPanGestureY      : Integer;  { previous gesture centroid Y (screen) }
 
     procedure AdjustSidePanelHeights;
     procedure Redraw;
@@ -287,6 +290,8 @@ type
     procedure CheckConnectivity;
     procedure DetectCycles;
     procedure FindMST;
+    procedure WMGesture(var Msg: TMessage); message $0119;     { WM_GESTURE  }
+    procedure WMMouseHWheel(var Msg: TMessage); message $020E; { WM_MOUSEHWHEEL }
   public
     procedure LoadFromPath(const BaseName: string);
   end;
@@ -299,6 +304,26 @@ implementation
 uses StartForm;
 
 {$R *.dfm}
+
+{ Windows touch gesture API — not exposed by Delphi's standard units }
+type
+  TGestureInfo = record
+    cbSize       : UINT;       { must be set to SizeOf(TGestureInfo) }
+    dwFlags      : DWORD;
+    dwID         : DWORD;
+    hwndTarget   : HWND;
+    ptsLocationX : SmallInt;   { gesture centroid, screen coordinates }
+    ptsLocationY : SmallInt;
+    dwInstanceID : DWORD;
+    dwSequenceID : DWORD;
+    ullArguments : UInt64;     { GID_ZOOM: distance between fingers }
+    cbExtraArgs  : UINT;
+  end;
+
+function GetGestureInfo(hGesture: THandle; pGI: Pointer): BOOL; stdcall;
+  external 'user32.dll' name 'GetGestureInfo';
+function CloseGestureInfoHandle(hGesture: THandle): BOOL; stdcall;
+  external 'user32.dll' name 'CloseGestureInfoHandle';
 
 const
   DEF_SIZE    = 22;
@@ -1142,15 +1167,29 @@ end;
 procedure TMainForm.FormMouseWheel(Sender: TObject; Shift: TShiftState;
   WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
 var
-  ClientPos: TPoint;
+  ClientPos : TPoint;
+  Step      : Integer;
 begin
   ClientPos := PaintBox1.ScreenToClient(MousePos);
   if PtInRect(PaintBox1.ClientRect, ClientPos) then
   begin
-    if WheelDelta > 0 then
-      ZoomAt(ClientPos.X, ClientPos.Y, 1.2)
+    if ssCtrl in Shift then
+    begin
+      { Ctrl + wheel = zoom around cursor }
+      if WheelDelta > 0 then
+        ZoomAt(ClientPos.X, ClientPos.Y, 1.2)
+      else
+        ZoomAt(ClientPos.X, ClientPos.Y, 1 / 1.2);
+    end
     else
-      ZoomAt(ClientPos.X, ClientPos.Y, 1 / 1.2);
+    begin
+      { Plain wheel / two-finger touchpad scroll = pan }
+      Step     := Round(WheelDelta / 120.0 * 60);
+      FOffsetY := FOffsetY + Step;
+      DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
+                FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
+      DrawBuffer;
+    end;
     Handled := True;
   end;
 end;
@@ -2474,6 +2513,90 @@ begin
     FModified := True;
     Redraw;
   end;
+end;
+
+{ ===== Touchpad gestures ===== }
+
+procedure TMainForm.WMGesture(var Msg: TMessage);
+const
+  GID_ZOOM  = 3;
+  GID_PAN   = 4;
+  GF_BEGIN  = $0001;
+  GF_END    = $0004;
+var
+  GI     : TGestureInfo;
+  Factor : Double;
+  P      : TPoint;
+  DX, DY : Integer;
+begin
+  FillChar(GI, SizeOf(GI), 0);
+  GI.cbSize := SizeOf(GI);
+  if GetGestureInfo(Msg.LParam, @GI) then
+    case GI.dwID of
+      GID_ZOOM:
+      begin
+        if (GI.dwFlags and GF_BEGIN) <> 0 then
+          FGestureZoomDist := GI.ullArguments
+        else if (FGestureZoomDist > 0) and (GI.ullArguments > 0) then
+        begin
+          Factor := Double(GI.ullArguments) / Double(FGestureZoomDist);
+          FGestureZoomDist := GI.ullArguments;
+          if (Factor > 0.05) and (Factor < 20.0) then
+          begin
+            P := PaintBox1.ScreenToClient(
+                   Point(GI.ptsLocationX, GI.ptsLocationY));
+            ZoomAt(P.X, P.Y, Factor);
+          end;
+        end;
+        if (GI.dwFlags and GF_END) <> 0 then
+          FGestureZoomDist := 0;
+      end;
+      GID_PAN:
+      begin
+        if (GI.dwFlags and GF_BEGIN) <> 0 then
+        begin
+          FPanGestureX := GI.ptsLocationX;
+          FPanGestureY := GI.ptsLocationY;
+        end
+        else
+        begin
+          DX := GI.ptsLocationX - FPanGestureX;
+          DY := GI.ptsLocationY - FPanGestureY;
+          FPanGestureX := GI.ptsLocationX;
+          FPanGestureY := GI.ptsLocationY;
+          if (DX <> 0) or (DY <> 0) then
+          begin
+            FOffsetX := FOffsetX + DX;
+            FOffsetY := FOffsetY + DY;
+            DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
+                      FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
+            DrawBuffer;
+          end;
+        end;
+      end;
+    end;
+  CloseGestureInfoHandle(Msg.LParam);
+  Msg.Result := 0;
+end;
+
+procedure TMainForm.WMMouseHWheel(var Msg: TMessage);
+var
+  Delta    : SmallInt;
+  MousePos : TPoint;
+  ClientPos: TPoint;
+begin
+  Delta      := SmallInt(Msg.WParam shr 16);
+  MousePos.X := SmallInt(Msg.LParam and $FFFF);
+  MousePos.Y := SmallInt(Msg.LParam shr 16);
+  ClientPos  := PaintBox1.ScreenToClient(MousePos);
+  if PtInRect(PaintBox1.ClientRect, ClientPos) then
+  begin
+    FOffsetX := FOffsetX + Round(Delta / 120.0 * 60);
+    DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
+              FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
+    DrawBuffer;
+  end;
+  Msg.Result := 0;
 end;
 
 end.
