@@ -930,6 +930,7 @@ begin
       SaveListToFile(FMainList, Base);
       FCurrentFile := Base;
       FModified    := False;
+      SetStatus('Сохранено: ' + ExtractFileName(Base));
     except
       on E: Exception do
         ShowMessage('Ошибка сохранения: ' + E.Message);
