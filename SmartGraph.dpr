@@ -103,9 +103,9 @@ begin
                   GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
                   LR_SHARED);
   if BigIcon <> 0 then
-    SendMessage(SMainForm.Handle, WM_SETICON, ICON_BIG,   BigIcon);
+    SendMessage(SMainForm.Handle, $0080 {WM_SETICON}, 1 {ICON_BIG},   BigIcon);
   if SmallIcon <> 0 then
-    SendMessage(SMainForm.Handle, WM_SETICON, ICON_SMALL, SmallIcon);
+    SendMessage(SMainForm.Handle, $0080 {WM_SETICON}, 0 {ICON_SMALL}, SmallIcon);
 
   Application.Run;
 end.
