@@ -2593,7 +2593,7 @@ begin
   ClientPos := PaintBox1.ScreenToClient(Msg.pt);
   if PtInRect(PaintBox1.ClientRect, ClientPos) then
   begin
-    FOffsetX := FOffsetX + Round(Delta / 120.0 * 60);
+    FOffsetX := FOffsetX - Round(Delta / 120.0 * 60);
     DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
               FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
     DrawBuffer;
