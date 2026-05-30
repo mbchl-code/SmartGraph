@@ -31,14 +31,24 @@ uses
 {$R *.res}
 
 var
-  Splash : TSplashForm;
-  Start  : TStartForm;
+  Splash   : TSplashForm;
+  Start    : TStartForm;
+  CmdFile  : string;
 
 begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TStyleManager.TrySetStyle('Windows11 Impressive Light');
   Application.Title := 'SmartGraph';
+
+  { Файл из командной строки (открытие двойным кликом) }
+  CmdFile := '';
+  if ParamCount > 0 then
+  begin
+    CmdFile := ChangeFileExt(ParamStr(1), '');
+    if not FileExists(CmdFile + '.vert') then
+      CmdFile := '';
+  end;
 
   { Заставка }
   Splash := TSplashForm.Create(nil);
@@ -58,18 +68,26 @@ begin
   Sleep(500);
   FreeAndNil(Splash);
 
-  { Стартовый экран }
-  Start := TStartForm.Create(nil);
-  try
-    if Start.ShowModal = mrOk then
-    begin
-      SMainForm.Show;
-      if Start.Action in [saTemplate, saOpen] then
-        SMainForm.LoadFromPath(Start.SelectedPath);
-    end else
-      Application.Terminate;
-  finally
-    FreeAndNil(Start);
+  if CmdFile <> '' then
+  begin
+    { Открыть файл напрямую, минуя стартовый экран }
+    SMainForm.Show;
+    SMainForm.LoadFromPath(CmdFile);
+  end else
+  begin
+    { Стартовый экран }
+    Start := TStartForm.Create(nil);
+    try
+      if Start.ShowModal = mrOk then
+      begin
+        SMainForm.Show;
+        if Start.Action in [saTemplate, saOpen] then
+          SMainForm.LoadFromPath(Start.SelectedPath);
+      end else
+        Application.Terminate;
+    finally
+      FreeAndNil(Start);
+    end;
   end;
 
   Application.Run;
