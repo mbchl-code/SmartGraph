@@ -175,13 +175,12 @@ Set-ItemProperty "HKCU:\Software\Classes\$ProgId" "(default)" "SmartGraph Graph 
 New-Item -Path "HKCU:\Software\Classes\$ProgId\DefaultIcon" -Force | Out-Null
 Set-ItemProperty "HKCU:\Software\Classes\$ProgId\DefaultIcon" "(default)" $IconPath
 
-# Open verb
-New-Item -Path "HKCU:\Software\Classes\$ProgId\shell\open\command" -Force | Out-Null
-Set-ItemProperty "HKCU:\Software\Classes\$ProgId\shell\open\command" "(default)" $OpenCmd
-
-# Friendly name shown in "Open with" dialog
+# Open verb (parent before child to avoid -Force overwriting child keys)
 New-Item -Path "HKCU:\Software\Classes\$ProgId\shell\open" -Force | Out-Null
 Set-ItemProperty "HKCU:\Software\Classes\$ProgId\shell\open" "FriendlyAppName" "SmartGraph"
+
+New-Item -Path "HKCU:\Software\Classes\$ProgId\shell\open\command" -Force | Out-Null
+Set-ItemProperty "HKCU:\Software\Classes\$ProgId\shell\open\command" "(default)" $OpenCmd
 
 # Notify Explorer so icons refresh immediately
 Add-Type -TypeDefinition @"
