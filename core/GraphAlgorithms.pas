@@ -1,4 +1,4 @@
-unit GraphAlgorithms;
+﻿unit GraphAlgorithms;
 
 // Graph algorithms: DFS, BFS, Dijkstra, QuickSort on paths.
 // Also contains stack and queue primitives used by the algorithms.
@@ -596,8 +596,8 @@ begin
 
   PrQueueInit(PQ, StartName, MainList);
   AddStep(StartName, -1, -1,
-    'Initialisation. Distance to vertex ' + IntToStr(StartName) +
-    ' = 0, all others = ∞.');
+    'Инициализация. Расстояние до вершины ' + IntToStr(StartName) +
+    ' = 0, до остальных = ∞.');
 
   repeat
     // select the unvisited vertex with the smallest known distance
@@ -617,8 +617,8 @@ begin
     begin
       MinNode^.Visited := True;
       AddStep(MinNode^.Vertex^.Name, -1, -1,
-        'Extract vertex ' + IntToStr(MinNode^.Vertex^.Name) +
-        ' with distance ' + IntToStr(MinNode^.Dist) + '.');
+        'Извлечение вершины ' + IntToStr(MinNode^.Vertex^.Name) +
+        ' с расстоянием ' + IntToStr(MinNode^.Dist) + '.');
 
       // relax all outgoing edges of MinNode
       ListNode := FindVertexInList(MainList, MinNode^.Vertex^.Name);
@@ -639,8 +639,8 @@ begin
             end;
             AddStep(MinNode^.Vertex^.Name,
               MinNode^.Vertex^.Name, SubNode^.Vertex^.Name,
-              'Edge (' + IntToStr(MinNode^.Vertex^.Name) + ',' +
-              IntToStr(SubNode^.Vertex^.Name) + '). Distance = ' +
+              'Ребро (' + IntToStr(MinNode^.Vertex^.Name) + ',' +
+              IntToStr(SubNode^.Vertex^.Name) + '). Расстояние = ' +
               IntToStr(NewDist) + '.');
           end;
           SubNode := SubNode^.Next;
@@ -662,13 +662,13 @@ begin
       Ways[i].Len  := FinishNode^.Dist;
     end;
     AddStep(FinishName, -1, -1,
-      'Done. Shortest distance to vertex ' +
+      'Готово. Кратчайшее расстояние до вершины ' +
       IntToStr(FinishName) + ' = ' + IntToStr(FinishNode^.Dist) + '.');
   end
   else
     AddStep(-1, -1, -1,
-      'No path found: vertex ' + IntToStr(FinishName) +
-      ' is unreachable from ' + IntToStr(StartName) + '.');
+      'Путь не найден: вершина ' + IntToStr(FinishName) +
+      ' недостижима из вершины ' + IntToStr(StartName) + '.');
 
   // release the priority queue memory
   PQCur := PQ;

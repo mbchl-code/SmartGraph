@@ -551,6 +551,51 @@ object MainForm: TMainForm
         OnClick = MnuExitClick
       end
     end
+    object MnuEdit: TMenuItem
+      Caption = #1055#1088#1072#1074#1082#1072
+      object MnuUndo: TMenuItem
+        Caption = #1054#1090#1084#1077#1085#1080#1090#1100
+        ShortCut = 16474
+        OnClick = MnuUndoClick
+      end
+      object MnuRedo: TMenuItem
+        Caption = #1055#1086#1074#1090#1086#1088#1080#1090#1100
+        ShortCut = 16473
+        OnClick = MnuRedoClick
+      end
+      object MnuEditSep1: TMenuItem
+        Caption = '-'
+      end
+      object MnuSelectAll: TMenuItem
+        Caption = #1042#1099#1076#1077#1083#1080#1090#1100' '#1074#1089#1105
+        ShortCut = 16449
+        OnClick = MnuSelectAllClick
+      end
+      object MnuDeleteSelected: TMenuItem
+        Caption = #1059#1076#1072#1083#1080#1090#1100' '#1074#1099#1076#1077#1083#1077#1085#1085#1086#1077
+        ShortCut = 46
+        OnClick = MnuDeleteSelectedClick
+      end
+    end
+    object MnuInsert: TMenuItem
+      Caption = #1042#1089#1090#1072#1074#1082#1072
+      object MnuInsChain: TMenuItem
+        Caption = #1062#1077#1087#1086#1095#1082#1072'...'
+        OnClick = MnuInsChainClick
+      end
+      object MnuInsCycle: TMenuItem
+        Caption = #1062#1080#1082#1083'...'
+        OnClick = MnuInsCycleClick
+      end
+      object MnuInsComplete: TMenuItem
+        Caption = #1055#1086#1083#1085#1099#1081' '#1075#1088#1072#1092' K_n...'
+        OnClick = MnuInsCompleteClick
+      end
+      object MnuInsStar: TMenuItem
+        Caption = #1047#1074#1077#1079#1076#1072'...'
+        OnClick = MnuInsStarClick
+      end
+    end
     object MnuGraph: TMenuItem
       Caption = #1043#1088#1072#1092
       object MnuMatrix: TMenuItem
@@ -562,12 +607,70 @@ object MainForm: TMainForm
         OnClick = MnuClearClick
       end
     end
+    object MnuAnalysis: TMenuItem
+      Caption = #1040#1085#1072#1083#1080#1079
+      object MnuStats: TMenuItem
+        Caption = #1057#1090#1072#1090#1080#1089#1090#1080#1082#1072' '#1075#1088#1072#1092#1072
+        OnClick = MnuStatsClick
+      end
+      object MnuConnectivity: TMenuItem
+        Caption = #1055#1088#1086#1074#1077#1088#1080#1090#1100' '#1089#1074#1103#1079#1085#1086#1089#1090#1100
+        OnClick = MnuConnectivityClick
+      end
+      object MnuCycles: TMenuItem
+        Caption = #1055#1086#1080#1089#1082' '#1094#1080#1082#1083#1086#1074
+        OnClick = MnuCyclesClick
+      end
+      object MnuMST: TMenuItem
+        Caption = #1052#1080#1085#1080#1084#1072#1083#1100#1085#1086#1077' '#1086#1089#1090#1086#1074#1085#1086#1077' '#1076#1077#1088#1077#1074#1086
+        OnClick = MnuMSTClick
+      end
+    end
     object MnuView: TMenuItem
       Caption = #1042#1080#1076
       object MnuGrid: TMenuItem
         Caption = #1057#1077#1090#1082#1072
         ShortCut = 16455
         OnClick = MnuGridClick
+      end
+      object MnuViewSep1: TMenuItem
+        Caption = '-'
+      end
+      object MnuFitGraph: TMenuItem
+        Caption = #1042#1087#1080#1089#1072#1090#1100' '#1075#1088#1072#1092
+        ShortCut = 16454
+        OnClick = MnuFitGraphClick
+      end
+      object MnuResetZoom: TMenuItem
+        Caption = #1057#1073#1088#1086#1089' '#1084#1072#1089#1096#1090#1072#1073#1072
+        ShortCut = 16432
+        OnClick = MnuResetZoomClick
+      end
+      object MnuViewSep2: TMenuItem
+        Caption = '-'
+      end
+      object MnuThemeClassic: TMenuItem
+        Caption = #1058#1077#1084#1072': '#1050#1083#1072#1089#1089#1080#1095#1077#1089#1082#1072#1103
+        OnClick = MnuThemeClassicClick
+      end
+      object MnuThemeDark: TMenuItem
+        Caption = #1058#1077#1084#1072': '#1058#1105#1084#1085#1072#1103
+        OnClick = MnuThemeDarkClick
+      end
+      object MnuThemeBlue: TMenuItem
+        Caption = #1058#1077#1084#1072': '#1057#1080#1085#1103#1103
+        OnClick = MnuThemeBlueClick
+      end
+      object MnuThemeGreen: TMenuItem
+        Caption = #1058#1077#1084#1072': '#1047#1077#1083#1105#1085#1072#1103
+        OnClick = MnuThemeGreenClick
+      end
+      object MnuViewSep3: TMenuItem
+        Caption = '-'
+      end
+      object MnuBgColor: TMenuItem
+        Caption = #1062#1074#1077#1090' '#1092#1086#1085#1072'...'
+        OnClick = MnuBgColorClick
       end
     end
     object MnuAlgo: TMenuItem
@@ -616,6 +719,10 @@ object MainForm: TMainForm
   object DlgSaveBmp: TSaveDialog
     Filter = 'BMP|*.bmp|'#1042#1089#1077' '#1092#1072#1081#1083#1099'|*.*'
     Left = 200
+    Top = 504
+  end
+  object DlgBgColor: TColorDialog
+    Left = 296
     Top = 504
   end
   object Timer1: TTimer

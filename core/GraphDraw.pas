@@ -18,7 +18,7 @@ const
   and pan offsets. }
 procedure DrawGraph(Buffer: Vcl.Graphics.TBitmap; MainList: PList;
   CanvasWidth, CanvasHeight: Integer; Zoom: Double; OffsetX, OffsetY: Integer;
-  ShowGrid: Boolean = False);
+  ShowGrid: Boolean = False; BgColor: TColor = clWhite);
 
 // Draw a single vertex onto Canvas
 { Converts world coordinates to screen, draws the circle with its border,
@@ -265,7 +265,7 @@ end;
   edges (before vertices so vertices appear on top). }
 procedure DrawGraph(Buffer: Vcl.Graphics.TBitmap; MainList: PList;
   CanvasWidth, CanvasHeight: Integer; Zoom: Double; OffsetX, OffsetY: Integer;
-  ShowGrid: Boolean = False);
+  ShowGrid: Boolean = False; BgColor: TColor = clWhite);
 var
   CurList : PList;
   CurNode : PNode;
@@ -275,7 +275,7 @@ begin
   Buffer.Height := CanvasHeight;
   C := Buffer.Canvas;
 
-  C.Brush.Color := clWhite; // white background
+  C.Brush.Color := BgColor;
   C.Brush.Style := bsSolid;
   C.FillRect(Rect(0, 0, CanvasWidth, CanvasHeight));
 

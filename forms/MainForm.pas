@@ -4,12 +4,20 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, Menus, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids,
+  Dialogs, Menus, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Math,
   GraphTypes, GraphList, GraphAlgorithms, GraphDraw, GraphFile,
   MatrixForm, AboutForm;
 
+const
+  MAX_UNDO = 20;
+
 type
   TEditMode = (emAddVertex, emAddEdge, emDelVertex, emDelEdge, emMove, emSelect);
+
+  TGraphSnapshot = record
+    Verts : array of TVertex;
+    Edges : array of TEdge;
+  end;
 
   TMainForm = class(TForm)
     { ---- Menu ---- }
@@ -31,10 +39,36 @@ type
     MnuDijkstra  : TMenuItem;
     MnuDFS       : TMenuItem;
     MnuBFS       : TMenuItem;
-    MnuView      : TMenuItem;
-    MnuGrid      : TMenuItem;
-    MnuHelp      : TMenuItem;
-    MnuAbout     : TMenuItem;
+    MnuEdit          : TMenuItem;
+    MnuUndo          : TMenuItem;
+    MnuRedo          : TMenuItem;
+    MnuEditSep1      : TMenuItem;
+    MnuSelectAll     : TMenuItem;
+    MnuDeleteSelected: TMenuItem;
+    MnuInsert        : TMenuItem;
+    MnuInsChain      : TMenuItem;
+    MnuInsCycle      : TMenuItem;
+    MnuInsComplete   : TMenuItem;
+    MnuInsStar       : TMenuItem;
+    MnuAnalysis      : TMenuItem;
+    MnuStats         : TMenuItem;
+    MnuConnectivity  : TMenuItem;
+    MnuCycles        : TMenuItem;
+    MnuMST           : TMenuItem;
+    MnuView          : TMenuItem;
+    MnuGrid          : TMenuItem;
+    MnuViewSep1      : TMenuItem;
+    MnuFitGraph      : TMenuItem;
+    MnuResetZoom     : TMenuItem;
+    MnuViewSep2      : TMenuItem;
+    MnuThemeClassic  : TMenuItem;
+    MnuThemeDark     : TMenuItem;
+    MnuThemeBlue     : TMenuItem;
+    MnuThemeGreen    : TMenuItem;
+    MnuViewSep3      : TMenuItem;
+    MnuBgColor       : TMenuItem;
+    MnuHelp          : TMenuItem;
+    MnuAbout         : TMenuItem;
 
     { ---- Dialogs ---- }
     DlgOpen     : TOpenDialog;
@@ -42,6 +76,7 @@ type
     DlgOpenXLS  : TOpenDialog;
     DlgSaveXLS  : TSaveDialog;
     DlgSaveBmp  : TSaveDialog;
+    DlgBgColor  : TColorDialog;
 
     { ---- Timer ---- }
     Timer1      : TTimer;
@@ -142,6 +177,25 @@ type
     procedure MnuAboutClick(Sender: TObject);
 
     procedure MnuGridClick(Sender: TObject);
+    procedure MnuUndoClick(Sender: TObject);
+    procedure MnuRedoClick(Sender: TObject);
+    procedure MnuSelectAllClick(Sender: TObject);
+    procedure MnuDeleteSelectedClick(Sender: TObject);
+    procedure MnuInsChainClick(Sender: TObject);
+    procedure MnuInsCycleClick(Sender: TObject);
+    procedure MnuInsCompleteClick(Sender: TObject);
+    procedure MnuInsStarClick(Sender: TObject);
+    procedure MnuStatsClick(Sender: TObject);
+    procedure MnuConnectivityClick(Sender: TObject);
+    procedure MnuCyclesClick(Sender: TObject);
+    procedure MnuMSTClick(Sender: TObject);
+    procedure MnuFitGraphClick(Sender: TObject);
+    procedure MnuResetZoomClick(Sender: TObject);
+    procedure MnuThemeClassicClick(Sender: TObject);
+    procedure MnuThemeDarkClick(Sender: TObject);
+    procedure MnuThemeBlueClick(Sender: TObject);
+    procedure MnuThemeGreenClick(Sender: TObject);
+    procedure MnuBgColorClick(Sender: TObject);
 
     procedure BtnAddVertClick(Sender: TObject);
     procedure BtnAddEdgeClick(Sender: TObject);
@@ -202,6 +256,10 @@ type
     FPanSaveOX    : Integer;
     FPanSaveOY    : Integer;
 
+    FUndoStack    : array of TGraphSnapshot;
+    FRedoStack    : array of TGraphSnapshot;
+    FBgColor      : TColor;
+
     procedure Redraw;
     procedure DrawBuffer;
     function  GetSelectedEdge: PEdge;
@@ -215,6 +273,17 @@ type
     procedure SetMode(M: TEditMode);
     procedure ClearSel;
     function  AskSave: Boolean;
+    procedure SaveSnapshot;
+    procedure RestoreSnapshot(const Snap: TGraphSnapshot);
+    procedure SelectAll;
+    procedure DeleteSelected;
+    procedure InsertTopology(TopoType, N: Integer);
+    procedure ApplyTheme(Idx: Integer);
+    procedure FitGraph;
+    procedure ShowStats;
+    procedure CheckConnectivity;
+    procedure DetectCycles;
+    procedure FindMST;
   public
     procedure LoadFromPath(const BaseName: string);
   end;
@@ -254,6 +323,9 @@ begin
   FOffsetX     := 0;
   FOffsetY     := 0;
   FPanning     := False;
+  FBgColor     := clWhite;
+  FUndoStack   := nil;
+  FRedoStack   := nil;
 
   // send canvas behind panels so they overlay it
   { PaintBox1 uses alClient alignment — its size is independent of
@@ -376,7 +448,7 @@ end;
 procedure TMainForm.Redraw;
 begin
   DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
-            FZoom, FOffsetX, FOffsetY, FShowGrid);
+            FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
   DrawBuffer;
 end;
 
@@ -505,7 +577,7 @@ begin
   if (FBuffer.Width <> PaintBox1.Width) or
      (FBuffer.Height <> PaintBox1.Height) then
     DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
-              FZoom, FOffsetX, FOffsetY, FShowGrid);
+              FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
   { FBuffer already holds the graph in screen coordinates — blit 1:1 }
   DrawBuffer;
 end;
@@ -543,6 +615,7 @@ begin
     begin
       if FindVertexAt(FMainList, WX, WY) = nil then
       begin
+      SaveSnapshot;
       FillChar(Vert, SizeOf(Vert), 0);
       Vert.Name        := FNextName;
       Vert.X           := WX;
@@ -576,6 +649,7 @@ begin
       begin
         if not ConnectedVertex(FSelVert^.Name, V^.Name, FMainList) then
         begin
+          SaveSnapshot;
           FillChar(Edge, SizeOf(Edge), 0);
           Edge.Vert1     := FSelVert^.Name;
           Edge.Vert2     := V^.Name;
@@ -606,6 +680,7 @@ begin
         if MessageDlg('Удалить вершину ' + IntToStr(V^.Name) + '?',
           mtConfirmation, [mbYes, mbNo], 0) = mrYes then
         begin
+          SaveSnapshot;
           DeleteVertex(V^.Name, FMainList);
           FModified := True;
           RefreshCbx;
@@ -619,6 +694,7 @@ begin
         if MessageDlg('Удалить ребро (' + IntToStr(V1Name) + ',' +
           IntToStr(V2Name) + ')?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
         begin
+          SaveSnapshot;
           DeleteEdge(V1Name, V2Name, FMainList);
           FModified := True;
           Redraw;
@@ -703,7 +779,7 @@ begin
     FOffsetY := FPanSaveOY + (Y - FPanStartY);
     // direct draw during panning to avoid flicker
     DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
-              FZoom, FOffsetX, FOffsetY, FShowGrid);
+              FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
     DrawBuffer;
   end
   else if (FMode = emMove) and (ssLeft in Shift) and (FMovVert <> nil) then
@@ -861,6 +937,7 @@ procedure TMainForm.MnuClearClick(Sender: TObject);
 begin
   if MessageDlg('Очистить граф?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
+    SaveSnapshot;
     ClearList(FMainList);
     FNextName := 1;
     FModified := True;
@@ -1037,14 +1114,7 @@ begin
   case Key of
     VK_OEM_PLUS,  VK_ADD:      ZoomAt(CX, CY, 1.25);  { Ctrl++ / Ctrl+numpad+ }
     VK_OEM_MINUS, VK_SUBTRACT: ZoomAt(CX, CY, 0.8);   { Ctrl+-  / Ctrl+numpad- }
-    Ord('0'), VK_NUMPAD0:                              { Ctrl+0  / Ctrl+numpad0 }
-    begin
-      FZoom    := 1.0;
-      FOffsetX := 0;
-      FOffsetY := 0;
-      UpdateZoomStatus;
-      Redraw;
-    end;
+    Ord('0'), VK_NUMPAD0: MnuResetZoomClick(nil);  { Ctrl+0 / Ctrl+numpad0 }
   end;
   end;
 end;
@@ -1136,6 +1206,7 @@ begin
   if (E <> nil) and (E^.Directed <> ChkDirected.Checked) then
   begin
 
+  SaveSnapshot;
   EdgeCopy := E^;  // save properties before deletion
   V1 := FSelEdgeV1;
   V2 := FSelEdgeV2;
@@ -1184,6 +1255,7 @@ begin
   if (E <> nil) and E^.Directed then
   begin
 
+  SaveSnapshot;
   EdgeCopy := E^;
   V1 := FSelEdgeV1;
   V2 := FSelEdgeV2;
@@ -1444,6 +1516,944 @@ begin
   end
   else
     Timer1.Enabled := False;
+end;
+
+{ ===== Undo / Redo ===== }
+
+procedure TMainForm.SaveSnapshot;
+var
+  Snap    : TGraphSnapshot;
+  VCount  : Integer;
+  ECount  : Integer;
+  CurList : PList;
+  CurNode : PNode;
+  i, k    : Integer;
+begin
+  // collect vertices
+  VCount := GetVertexCount(FMainList);
+  SetLength(Snap.Verts, VCount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    Snap.Verts[i] := CurList^.Vertex^;
+    Inc(i);
+    CurList := CurList^.Next;
+  end;
+  // collect unique edges
+  ECount := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or
+         (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+        Inc(ECount);
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  SetLength(Snap.Edges, ECount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or
+         (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+      begin
+        Snap.Edges[i] := CurNode^.Edge^;
+        Inc(i);
+      end;
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  // push snapshot at position 0, shifting existing entries (proper assignment for managed types)
+  if Length(FUndoStack) >= MAX_UNDO then
+    SetLength(FUndoStack, MAX_UNDO)
+  else
+    SetLength(FUndoStack, Length(FUndoStack) + 1);
+  for k := High(FUndoStack) downto 1 do
+    FUndoStack[k] := FUndoStack[k - 1];
+  FUndoStack[0] := Snap;
+  FRedoStack := nil;
+end;
+
+procedure TMainForm.RestoreSnapshot(const Snap: TGraphSnapshot);
+var
+  i     : Integer;
+  V     : TVertex;
+  E     : TEdge;
+  MaxN  : Integer;
+begin
+  ClearList(FMainList);
+  MaxN := 0;
+  for i := 0 to High(Snap.Verts) do
+  begin
+    V := Snap.Verts[i];
+    AddVertex(FMainList, V);
+    if V.Name > MaxN then MaxN := V.Name;
+  end;
+  for i := 0 to High(Snap.Edges) do
+  begin
+    E := Snap.Edges[i];
+    AddEdge(E.Vert1, E.Vert2, E, FMainList, E.Directed);
+  end;
+  FNextName := MaxN + 1;
+  FModified := True;
+  RefreshCbx;
+  Redraw;
+end;
+
+procedure TMainForm.MnuUndoClick(Sender: TObject);
+var
+  Target  : TGraphSnapshot;
+  Current : TGraphSnapshot;
+  i       : Integer;
+  CurList : PList;
+  CurNode : PNode;
+  VCount  : Integer;
+  ECount  : Integer;
+begin
+  if Length(FUndoStack) = 0 then Exit;
+  // capture current state without modifying stacks
+  VCount := GetVertexCount(FMainList);
+  SetLength(Current.Verts, VCount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    Current.Verts[i] := CurList^.Vertex^;
+    Inc(i);
+    CurList := CurList^.Next;
+  end;
+  ECount := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+        Inc(ECount);
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  SetLength(Current.Edges, ECount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+      begin
+        Current.Edges[i] := CurNode^.Edge^;
+        Inc(i);
+      end;
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  // push current to redo
+  SetLength(FRedoStack, Length(FRedoStack) + 1);
+  for i := High(FRedoStack) downto 1 do
+    FRedoStack[i] := FRedoStack[i - 1];
+  FRedoStack[0] := Current;
+  // pop target from undo
+  Target := FUndoStack[0];
+  for i := 0 to Length(FUndoStack) - 2 do
+    FUndoStack[i] := FUndoStack[i + 1];
+  SetLength(FUndoStack, Length(FUndoStack) - 1);
+  RestoreSnapshot(Target);
+end;
+
+procedure TMainForm.MnuRedoClick(Sender: TObject);
+var
+  Target  : TGraphSnapshot;
+  Current : TGraphSnapshot;
+  i       : Integer;
+  CurList : PList;
+  CurNode : PNode;
+  VCount  : Integer;
+  ECount  : Integer;
+begin
+  if Length(FRedoStack) = 0 then Exit;
+  // capture current state without modifying stacks
+  VCount := GetVertexCount(FMainList);
+  SetLength(Current.Verts, VCount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    Current.Verts[i] := CurList^.Vertex^;
+    Inc(i);
+    CurList := CurList^.Next;
+  end;
+  ECount := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+        Inc(ECount);
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  SetLength(Current.Edges, ECount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+      begin
+        Current.Edges[i] := CurNode^.Edge^;
+        Inc(i);
+      end;
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  // push current to undo (without clearing redo)
+  if Length(FUndoStack) >= MAX_UNDO then
+    SetLength(FUndoStack, MAX_UNDO)
+  else
+    SetLength(FUndoStack, Length(FUndoStack) + 1);
+  for i := High(FUndoStack) downto 1 do
+    FUndoStack[i] := FUndoStack[i - 1];
+  FUndoStack[0] := Current;
+  // pop target from redo
+  Target := FRedoStack[0];
+  for i := 0 to Length(FRedoStack) - 2 do
+    FRedoStack[i] := FRedoStack[i + 1];
+  SetLength(FRedoStack, Length(FRedoStack) - 1);
+  RestoreSnapshot(Target);
+end;
+
+{ ===== Select all / delete selected ===== }
+
+procedure TMainForm.SelectAll;
+var
+  Cur: PList;
+begin
+  Cur := FMainList;
+  while Cur <> nil do
+  begin
+    Cur^.Vertex^.Selected := True;
+    Cur := Cur^.Next;
+  end;
+  SetMode(emSelect);
+  Redraw;
+end;
+
+procedure TMainForm.DeleteSelected;
+var
+  Names : array of Integer;
+  Count : Integer;
+  Cur   : PList;
+  i     : Integer;
+begin
+  Count := 0;
+  Cur := FMainList;
+  while Cur <> nil do
+  begin
+    if Cur^.Vertex^.Selected then Inc(Count);
+    Cur := Cur^.Next;
+  end;
+  if Count = 0 then Exit;
+  SaveSnapshot;
+  SetLength(Names, Count);
+  i := 0;
+  Cur := FMainList;
+  while Cur <> nil do
+  begin
+    if Cur^.Vertex^.Selected then
+    begin
+      Names[i] := Cur^.Vertex^.Name;
+      Inc(i);
+    end;
+    Cur := Cur^.Next;
+  end;
+  for i := 0 to Count - 1 do
+    DeleteVertex(Names[i], FMainList);
+  FModified := True;
+  RefreshCbx;
+  Redraw;
+end;
+
+procedure TMainForm.MnuSelectAllClick(Sender: TObject);
+begin
+  SelectAll;
+end;
+
+procedure TMainForm.MnuDeleteSelectedClick(Sender: TObject);
+begin
+  DeleteSelected;
+end;
+
+{ ===== Insert topology ===== }
+
+procedure TMainForm.InsertTopology(TopoType, N: Integer);
+var
+  CX, CY   : Integer;
+  R        : Integer;
+  Angle    : Double;
+  i, j     : Integer;
+  FirstName: Integer;
+  V        : TVertex;
+  E        : TEdge;
+begin
+  SaveSnapshot;
+  CX := Round((PaintBox1.Width  / 2 - FOffsetX) / FZoom);
+  CY := Round((PaintBox1.Height / 2 - FOffsetY) / FZoom);
+  R  := 150;
+  FirstName := FNextName;
+  FillChar(V, SizeOf(V), 0);
+  V.BackColor   := clWhite;
+  V.BorderColor := clBlack;
+  V.TextColor   := clBlack;
+  V.Size        := DEF_SIZE;
+  V.BorderSize  := DEF_BORDER;
+  FillChar(E, SizeOf(E), 0);
+  E.Weight    := 1;
+  E.BackColor := clBlack;
+  E.TextColor := clBlack;
+  E.Directed  := False;
+  case TopoType of
+    0: // chain
+    begin
+      for i := 0 to N - 1 do
+      begin
+        V.Name := FNextName;
+        V.X    := CX - ((N - 1) * 80) div 2 + i * 80;
+        V.Y    := CY;
+        AddVertex(FMainList, V);
+        Inc(FNextName);
+      end;
+      for i := 0 to N - 2 do
+      begin
+        E.Vert1 := FirstName + i;
+        E.Vert2 := FirstName + i + 1;
+        AddEdge(E.Vert1, E.Vert2, E, FMainList, False);
+      end;
+    end;
+    1: // cycle
+    begin
+      for i := 0 to N - 1 do
+      begin
+        Angle  := 2 * Pi * i / N - Pi / 2;
+        V.Name := FNextName;
+        V.X    := CX + Round(R * Cos(Angle));
+        V.Y    := CY + Round(R * Sin(Angle));
+        AddVertex(FMainList, V);
+        Inc(FNextName);
+      end;
+      for i := 0 to N - 1 do
+      begin
+        E.Vert1 := FirstName + i;
+        E.Vert2 := FirstName + (i + 1) mod N;
+        AddEdge(E.Vert1, E.Vert2, E, FMainList, False);
+      end;
+    end;
+    2: // complete K_n
+    begin
+      for i := 0 to N - 1 do
+      begin
+        Angle  := 2 * Pi * i / N - Pi / 2;
+        V.Name := FNextName;
+        V.X    := CX + Round(R * Cos(Angle));
+        V.Y    := CY + Round(R * Sin(Angle));
+        AddVertex(FMainList, V);
+        Inc(FNextName);
+      end;
+      for i := 0 to N - 2 do
+        for j := i + 1 to N - 1 do
+        begin
+          E.Vert1 := FirstName + i;
+          E.Vert2 := FirstName + j;
+          AddEdge(E.Vert1, E.Vert2, E, FMainList, False);
+        end;
+    end;
+    3: // star
+    begin
+      V.Name := FNextName;
+      V.X    := CX;
+      V.Y    := CY;
+      AddVertex(FMainList, V);
+      Inc(FNextName);
+      for i := 0 to N - 1 do
+      begin
+        Angle  := 2 * Pi * i / N - Pi / 2;
+        V.Name := FNextName;
+        V.X    := CX + Round(R * Cos(Angle));
+        V.Y    := CY + Round(R * Sin(Angle));
+        AddVertex(FMainList, V);
+        E.Vert1 := FirstName;
+        E.Vert2 := FNextName;
+        AddEdge(E.Vert1, E.Vert2, E, FMainList, False);
+        Inc(FNextName);
+      end;
+    end;
+  end;
+  FModified := True;
+  RefreshCbx;
+  Redraw;
+end;
+
+procedure TMainForm.MnuInsChainClick(Sender: TObject);
+var
+  S : string;
+  N : Integer;
+begin
+  S := InputBox(#1062#1077#1087#1086#1095#1082#1072,
+    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1074#1077#1088#1096#1080#1085' (2..15):', '4');
+  if S = '' then Exit;
+  N := StrToIntDef(S, 0);
+  if (N < 2) or (N > 15) then
+  begin
+    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 15.');
+    Exit;
+  end;
+  InsertTopology(0, N);
+end;
+
+procedure TMainForm.MnuInsCycleClick(Sender: TObject);
+var
+  S : string;
+  N : Integer;
+begin
+  S := InputBox(#1062#1080#1082#1083,
+    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1074#1077#1088#1096#1080#1085' (2..15):', '5');
+  if S = '' then Exit;
+  N := StrToIntDef(S, 0);
+  if (N < 2) or (N > 15) then
+  begin
+    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 15.');
+    Exit;
+  end;
+  InsertTopology(1, N);
+end;
+
+procedure TMainForm.MnuInsCompleteClick(Sender: TObject);
+var
+  S : string;
+  N : Integer;
+begin
+  S := InputBox('K_n',
+    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1074#1077#1088#1096#1080#1085' (2..10):', '4');
+  if S = '' then Exit;
+  N := StrToIntDef(S, 0);
+  if (N < 2) or (N > 10) then
+  begin
+    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 10.');
+    Exit;
+  end;
+  InsertTopology(2, N);
+end;
+
+procedure TMainForm.MnuInsStarClick(Sender: TObject);
+var
+  S : string;
+  N : Integer;
+begin
+  S := InputBox(#1047#1074#1077#1079#1076#1072,
+    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1083#1080#1089#1090#1100#1077#1074' (2..15):', '5');
+  if S = '' then Exit;
+  N := StrToIntDef(S, 0);
+  if (N < 2) or (N > 15) then
+  begin
+    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 15.');
+    Exit;
+  end;
+  InsertTopology(3, N);
+end;
+
+{ ===== Analysis ===== }
+
+procedure TMainForm.ShowStats;
+var
+  VCount, ECount : Integer;
+  CurList        : PList;
+  CurNode        : PNode;
+  DirCount       : Integer;
+  TotalDeg       : Integer;
+  Density        : Double;
+  Msg            : string;
+begin
+  VCount := GetVertexCount(FMainList);
+  if VCount = 0 then
+  begin
+    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090.');
+    Exit;
+  end;
+  ECount   := 0;
+  DirCount := 0;
+  TotalDeg := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if CurNode^.Edge^.Directed or
+         (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+      begin
+        Inc(ECount);
+        if CurNode^.Edge^.Directed then Inc(DirCount);
+      end;
+      Inc(TotalDeg);
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  if VCount > 1 then
+    Density := ECount / (VCount * (VCount - 1) / 2)
+  else
+    Density := 0;
+  Msg :=
+    #1042#1077#1088#1096#1080#1085': '       + IntToStr(VCount) + #13#10 +
+    #1056#1077#1073#1077#1088': '            + IntToStr(ECount) + #13#10 +
+    #1054#1088#1080#1077#1085#1090': '       + IntToStr(DirCount) + #13#10 +
+    #1055#1083#1086#1090#1085#1086#1089#1090#1100': ' + FormatFloat('0.00', Density) + #13#10 +
+    #1057#1088#1077#1076#1085#1103#1103' '#1089#1090#1077#1087#1077#1085#1100': ';
+  if VCount > 0 then
+    Msg := Msg + FormatFloat('0.00', TotalDeg / VCount)
+  else
+    Msg := Msg + '0';
+  ShowMessage(Msg);
+end;
+
+procedure TMainForm.CheckConnectivity;
+var
+  VCount   : Integer;
+  Names    : array of Integer;
+  Stack    : array of Integer;
+  Top      : Integer;
+  i, j     : Integer;
+  CurList  : PList;
+  CurNode  : PNode;
+  StartIdx : Integer;
+  Found    : Boolean;
+  CompCount: Integer;
+  Visited  : array of Boolean;
+begin
+  VCount := GetVertexCount(FMainList);
+  if VCount = 0 then
+  begin
+    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    Exit;
+  end;
+  SetLength(Names,   VCount);
+  SetLength(Visited, VCount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    Names[i]   := CurList^.Vertex^.Name;
+    Visited[i] := False;
+    Inc(i);
+    CurList := CurList^.Next;
+  end;
+  CompCount := 0;
+  SetLength(Stack, VCount + 1);
+  // count components via iterative DFS
+  for StartIdx := 0 to VCount - 1 do
+  begin
+    if Visited[StartIdx] then Continue;
+    Inc(CompCount);
+    Top      := 0;
+    Stack[0] := StartIdx;
+    Top      := 1;
+    while Top > 0 do
+    begin
+      Dec(Top);
+      i := Stack[Top];
+      if Visited[i] then Continue;
+      Visited[i] := True;
+      CurList := FindVertexInList(FMainList, Names[i]);
+      if CurList <> nil then
+      begin
+        CurNode := CurList^.Head;
+        while CurNode <> nil do
+        begin
+          Found := False;
+          for j := 0 to VCount - 1 do
+            if Names[j] = CurNode^.Vertex^.Name then
+            begin
+              if not Visited[j] then
+              begin
+                Stack[Top] := j;
+                Inc(Top);
+              end;
+              Found := True;
+              Break;
+            end;
+          if not Found then ; // edge to unknown vertex — ignore
+          CurNode := CurNode^.Next;
+        end;
+      end;
+    end;
+  end;
+  if CompCount = 1 then
+    ShowMessage(#1043#1088#1072#1092' '#1089#1074#1103#1079#1085#1099#1081'.')
+  else
+    ShowMessage(#1043#1088#1072#1092' '#1085#1077#1089#1074#1103#1079#1085#1099#1081' (' +
+      IntToStr(CompCount) + ' '#1082#1086#1084#1087#1086#1085#1077#1085#1090 + ').');
+end;
+
+procedure TMainForm.DetectCycles;
+type
+  TColor3 = (clW, clG, clB);
+var
+  VCount   : Integer;
+  Names    : array of Integer;
+  Color3   : array of TColor3;
+  Parent   : array of Integer;
+  HasCycle : Boolean;
+  i        : Integer;
+  CurList2 : PList;
+
+  procedure DFSVisit(Idx: Integer);
+  var
+    CurNode : PNode;
+    CurList : PList;
+    j       : Integer;
+  begin
+    Color3[Idx] := clG;
+    CurList := FindVertexInList(FMainList, Names[Idx]);
+    if CurList <> nil then
+    begin
+      CurNode := CurList^.Head;
+      while CurNode <> nil do
+      begin
+        for j := 0 to VCount - 1 do
+          if Names[j] = CurNode^.Vertex^.Name then
+          begin
+            if Color3[j] = clG then
+              HasCycle := True
+            else if Color3[j] = clW then
+            begin
+              Parent[j] := Idx;
+              DFSVisit(j);
+            end;
+            Break;
+          end;
+        CurNode := CurNode^.Next;
+      end;
+    end;
+    Color3[Idx] := clB;
+  end;
+
+begin
+  VCount := GetVertexCount(FMainList);
+  if VCount = 0 then
+  begin
+    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    Exit;
+  end;
+  SetLength(Names,  VCount);
+  SetLength(Color3, VCount);
+  SetLength(Parent, VCount);
+  HasCycle := False;
+  i := 0;
+  CurList2 := FMainList;
+  while CurList2 <> nil do
+  begin
+    Names[i]  := CurList2^.Vertex^.Name;
+    Color3[i] := clW;
+    Parent[i] := -1;
+    Inc(i);
+    CurList2 := CurList2^.Next;
+  end;
+  for i := 0 to VCount - 1 do
+    if Color3[i] = clW then
+      DFSVisit(i);
+  if HasCycle then
+    ShowMessage(#1043#1088#1072#1092' '#1089#1086#1076#1077#1088#1078#1080#1090' '#1094#1080#1082#1083'.')
+  else
+    ShowMessage(#1043#1088#1072#1092' '#1085#1077' '#1089#1086#1076#1077#1088#1078#1080#1090' '#1094#1080#1082#1083#1086#1074'.');
+end;
+
+procedure TMainForm.FindMST;
+type
+  TEdgeRec = record
+    V1, V2, W : Integer;
+  end;
+var
+  Edges    : array of TEdgeRec;
+  ECount   : Integer;
+  CurList  : PList;
+  CurNode  : PNode;
+  VCount   : Integer;
+  Names    : array of Integer;
+  Parent   : array of Integer;
+  i, j     : Integer;
+  Tmp      : TEdgeRec;
+  TotalW   : Integer;
+  MSTCount : Integer;
+  V1Idx,V2Idx : Integer;
+
+  function Find(x: Integer): Integer;
+  begin
+    while Parent[x] <> x do
+    begin
+      Parent[x] := Parent[Parent[x]];
+      x := Parent[x];
+    end;
+    Result := x;
+  end;
+
+  procedure Union(a, b: Integer);
+  begin
+    Parent[Find(a)] := Find(b);
+  end;
+
+begin
+  VCount := GetVertexCount(FMainList);
+  if VCount = 0 then
+  begin
+    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    Exit;
+  end;
+  // collect edges
+  ECount := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if (not CurNode^.Edge^.Directed) and
+         (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+        Inc(ECount);
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  if ECount = 0 then
+  begin
+    ShowMessage(#1053#1077#1090' '#1085#1077#1086#1088#1080#1077#1085#1090#1080#1088#1086#1074#1072#1085#1085#1099#1093' '#1088#1077#1073#1077#1088'.');
+    Exit;
+  end;
+  SetLength(Edges, ECount);
+  i := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      if (not CurNode^.Edge^.Directed) and
+         (CurList^.Vertex^.Name < CurNode^.Vertex^.Name) then
+      begin
+        Edges[i].V1 := CurList^.Vertex^.Name;
+        Edges[i].V2 := CurNode^.Vertex^.Name;
+        Edges[i].W  := CurNode^.Edge^.Weight;
+        Inc(i);
+      end;
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  // insertion sort by weight
+  for i := 1 to ECount - 1 do
+  begin
+    Tmp := Edges[i];
+    j := i - 1;
+    while (j >= 0) and (Edges[j].W > Tmp.W) do
+    begin
+      Edges[j + 1] := Edges[j];
+      Dec(j);
+    end;
+    Edges[j + 1] := Tmp;
+  end;
+  // build name->index map
+  SetLength(Names, VCount);
+  SetLength(Parent, VCount);
+  j := 0;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    Names[j]  := CurList^.Vertex^.Name;
+    Parent[j] := j;
+    Inc(j);
+    CurList := CurList^.Next;
+  end;
+  // reset highlights
+  ResetHighlighted(FMainList);
+  // Kruskal
+  TotalW   := 0;
+  MSTCount := 0;
+  for i := 0 to ECount - 1 do
+  begin
+    V1Idx := -1; V2Idx := -1;
+    for j := 0 to VCount - 1 do
+    begin
+      if Names[j] = Edges[i].V1 then V1Idx := j;
+      if Names[j] = Edges[i].V2 then V2Idx := j;
+    end;
+    if (V1Idx < 0) or (V2Idx < 0) then Continue;
+    if Find(V1Idx) <> Find(V2Idx) then
+    begin
+      Union(V1Idx, V2Idx);
+      Inc(TotalW, Edges[i].W);
+      Inc(MSTCount);
+      // highlight edge
+      CurList := FindVertexInList(FMainList, Edges[i].V1);
+      if CurList <> nil then
+      begin
+        CurNode := CurList^.Head;
+        while CurNode <> nil do
+        begin
+          if CurNode^.Vertex^.Name = Edges[i].V2 then
+          begin
+            CurNode^.Edge^.Highlighted := True;
+            Break;
+          end;
+          CurNode := CurNode^.Next;
+        end;
+      end;
+    end;
+  end;
+  Redraw;
+  if MSTCount = VCount - 1 then
+    ShowMessage(#1052#1054#1044' '#1087#1086#1089#1090#1088#1086#1077#1085'. '#1057#1091#1084#1084#1072' '#1074#1077#1089#1086#1074': ' + IntToStr(TotalW))
+  else
+    ShowMessage(#1043#1088#1072#1092' '#1085#1077#1089#1074#1103#1079#1085#1099#1081' — '#1052#1054#1044' '#1085#1077' '#1089#1091#1097#1077#1089#1090#1074#1091#1077#1090'.');
+end;
+
+procedure TMainForm.MnuStatsClick(Sender: TObject);        begin ShowStats;          end;
+procedure TMainForm.MnuConnectivityClick(Sender: TObject); begin CheckConnectivity;  end;
+procedure TMainForm.MnuCyclesClick(Sender: TObject);       begin DetectCycles;       end;
+procedure TMainForm.MnuMSTClick(Sender: TObject);          begin FindMST;            end;
+
+{ ===== View — fit / reset / themes / bg colour ===== }
+
+procedure TMainForm.FitGraph;
+var
+  CurList       : PList;
+  MinX, MaxX    : Integer;
+  MinY, MaxY    : Integer;
+  GW, GH        : Integer;
+  PW, PH        : Integer;
+  ZX, ZY        : Double;
+  Pad           : Integer;
+begin
+  if GetVertexCount(FMainList) = 0 then Exit;
+  Pad := 40;
+  MinX := MaxInt; MaxX := -MaxInt;
+  MinY := MaxInt; MaxY := -MaxInt;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    if CurList^.Vertex^.X < MinX then MinX := CurList^.Vertex^.X;
+    if CurList^.Vertex^.X > MaxX then MaxX := CurList^.Vertex^.X;
+    if CurList^.Vertex^.Y < MinY then MinY := CurList^.Vertex^.Y;
+    if CurList^.Vertex^.Y > MaxY then MaxY := CurList^.Vertex^.Y;
+    CurList := CurList^.Next;
+  end;
+  GW := MaxX - MinX;
+  GH := MaxY - MinY;
+  PW := PaintBox1.Width  - 2 * Pad;
+  PH := PaintBox1.Height - 2 * Pad;
+  if (GW <= 0) or (GH <= 0) then
+  begin
+    FZoom    := 1.0;
+    FOffsetX := PaintBox1.Width  div 2 - Round(((MinX + MaxX) div 2) * FZoom);
+    FOffsetY := PaintBox1.Height div 2 - Round(((MinY + MaxY) div 2) * FZoom);
+  end
+  else
+  begin
+    ZX := PW / GW;
+    ZY := PH / GH;
+    FZoom    := Min(Min(ZX, ZY), 8.0);
+    if FZoom < 0.1 then FZoom := 0.1;
+    FOffsetX := Round(PaintBox1.Width  / 2 - ((MinX + MaxX) / 2) * FZoom);
+    FOffsetY := Round(PaintBox1.Height / 2 - ((MinY + MaxY) / 2) * FZoom);
+  end;
+  UpdateZoomStatus;
+  Redraw;
+end;
+
+procedure TMainForm.MnuFitGraphClick(Sender: TObject);
+begin
+  FitGraph;
+end;
+
+procedure TMainForm.MnuResetZoomClick(Sender: TObject);
+begin
+  FZoom    := 1.0;
+  FOffsetX := 0;
+  FOffsetY := 0;
+  UpdateZoomStatus;
+  Redraw;
+end;
+
+procedure TMainForm.ApplyTheme(Idx: Integer);
+type
+  TThemeEntry = record
+    Bg, VFill, VBorder, Edge: TColor;
+  end;
+const
+  Themes: array[0..3] of TThemeEntry = (
+    (Bg: clWhite;            VFill: clWhite;         VBorder: clBlack;        Edge: clBlack),
+    (Bg: $001E1E1E;          VFill: $00503C3C;        VBorder: $00C896C8;      Edge: $00C8C8B4),
+    (Bg: $00FFF5F0;          VFill: $00D7781E;        VBorder: $009E4600;      Edge: $009E4600),
+    (Bg: $00F0FFF0;          VFill: $00509632;        VBorder: $00326414;      Edge: $00326414)
+  );
+var
+  CurList : PList;
+  CurNode : PNode;
+  T       : TThemeEntry;
+begin
+  T := Themes[Idx];
+  FBgColor := T.Bg;
+  CurList := FMainList;
+  while CurList <> nil do
+  begin
+    CurList^.Vertex^.BackColor   := T.VFill;
+    CurList^.Vertex^.BorderColor := T.VBorder;
+    CurList^.Vertex^.TextColor   := T.VBorder;
+    CurNode := CurList^.Head;
+    while CurNode <> nil do
+    begin
+      CurNode^.Edge^.BackColor := T.Edge;
+      CurNode^.Edge^.TextColor := T.Edge;
+      CurNode := CurNode^.Next;
+    end;
+    CurList := CurList^.Next;
+  end;
+  FModified := True;
+  Redraw;
+end;
+
+procedure TMainForm.MnuThemeClassicClick(Sender: TObject); begin ApplyTheme(0); end;
+procedure TMainForm.MnuThemeDarkClick(Sender: TObject);    begin ApplyTheme(1); end;
+procedure TMainForm.MnuThemeBlueClick(Sender: TObject);    begin ApplyTheme(2); end;
+procedure TMainForm.MnuThemeGreenClick(Sender: TObject);   begin ApplyTheme(3); end;
+
+procedure TMainForm.MnuBgColorClick(Sender: TObject);
+begin
+  DlgBgColor.Color := FBgColor;
+  if DlgBgColor.Execute then
+  begin
+    FBgColor  := DlgBgColor.Color;
+    FModified := True;
+    Redraw;
+  end;
 end;
 
 end.
