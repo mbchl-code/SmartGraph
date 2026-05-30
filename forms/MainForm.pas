@@ -290,8 +290,8 @@ type
     procedure CheckConnectivity;
     procedure DetectCycles;
     procedure FindMST;
-    procedure WMGesture(var Msg: TMessage); message $0119;     { WM_GESTURE  }
-    procedure WMMouseHWheel(var Msg: TMessage); message $020E; { WM_MOUSEHWHEEL }
+    procedure WMGesture(var Msg: TMessage); message $0119;  { WM_GESTURE }
+    procedure AppMessage(var Msg: TMsg; var Handled: Boolean);
   public
     procedure LoadFromPath(const BaseName: string);
   end;
@@ -380,6 +380,7 @@ begin
   GrpEdge.Top  := GrpVertex.Top;
   GrpEdge.Left := GrpVertex.Left;
 
+  Application.OnMessage := AppMessage;
   SetMode(emAddVertex);
   Caption := 'SmartGraph';
   AdjustSidePanelHeights;
@@ -402,6 +403,7 @@ end;
 
 procedure TMainForm.FormDestroy(Sender: TObject);
 begin
+  Application.OnMessage := nil;
   ClearList(FMainList);
   FreeWays(FWays);
   FBuffer.Free;
@@ -2579,24 +2581,24 @@ begin
   Msg.Result := 0;
 end;
 
-procedure TMainForm.WMMouseHWheel(var Msg: TMessage);
+procedure TMainForm.AppMessage(var Msg: TMsg; var Handled: Boolean);
 var
   Delta    : SmallInt;
-  MousePos : TPoint;
   ClientPos: TPoint;
 begin
-  Delta      := SmallInt(Msg.WParam shr 16);
-  MousePos.X := SmallInt(Msg.LParam and $FFFF);
-  MousePos.Y := SmallInt(Msg.LParam shr 16);
-  ClientPos  := PaintBox1.ScreenToClient(MousePos);
+  { Intercept WM_MOUSEHWHEEL at application level — VCL does not forward it
+    to the form the way it does for WM_MOUSEWHEEL. }
+  if Msg.message <> $020E then Exit;
+  Delta     := SmallInt(Msg.wParam shr 16);
+  ClientPos := PaintBox1.ScreenToClient(Msg.pt);
   if PtInRect(PaintBox1.ClientRect, ClientPos) then
   begin
     FOffsetX := FOffsetX + Round(Delta / 120.0 * 60);
     DrawGraph(FBuffer, FMainList, PaintBox1.Width, PaintBox1.Height,
               FZoom, FOffsetX, FOffsetY, FShowGrid, FBgColor);
     DrawBuffer;
+    Handled := True;
   end;
-  Msg.Result := 0;
 end;
 
 end.
