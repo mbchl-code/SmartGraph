@@ -24,11 +24,11 @@ object StartForm: TStartForm
     Width = 8
     Height = 19
     Cursor = crHandPoint
-    Caption = 'X'
+    Caption = #59579
     Font.Charset = DEFAULT_CHARSET
     Font.Color = 9868950
     Font.Height = -14
-    Font.Name = 'Segoe UI'
+    Font.Name = 'Segoe MDL2 Assets'
     Font.Style = []
     ParentFont = False
     OnClick = LblCloseClick

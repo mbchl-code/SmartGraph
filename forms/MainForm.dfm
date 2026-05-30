@@ -50,7 +50,13 @@ object MainForm: TMainForm
       Width = 14
       Height = 452
       Align = alClient
-      Caption = #9668
+      Caption = #59243
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -13
+      Font.Name = 'Segoe MDL2 Assets'
+      Font.Style = []
+      ParentFont = False
       TabOrder = 0
       OnClick = BtnToggleLClick
     end
@@ -82,7 +88,7 @@ object MainForm: TMainForm
       Top = 26
       Width = 202
       Height = 30
-      Caption = #8853'  '#1042#1077#1088#1096#1080#1085#1072
+      Caption = #1042#1077#1088#1096#1080#1085#1072
       TabOrder = 0
       OnClick = BtnAddVertClick
     end
@@ -91,7 +97,7 @@ object MainForm: TMainForm
       Top = 60
       Width = 202
       Height = 30
-      Caption = #8594'  '#1056#1077#1073#1088#1086
+      Caption = #1056#1077#1073#1088#1086
       TabOrder = 1
       OnClick = BtnAddEdgeClick
     end
@@ -100,7 +106,7 @@ object MainForm: TMainForm
       Top = 94
       Width = 202
       Height = 30
-      Caption = #8854'  '#1042#1077#1088#1096#1080#1085#1072
+      Caption = #1042#1077#1088#1096#1080#1085#1072
       TabOrder = 2
       OnClick = BtnDelVertClick
     end
@@ -109,7 +115,7 @@ object MainForm: TMainForm
       Top = 128
       Width = 202
       Height = 30
-      Caption = #10005'  '#1056#1077#1073#1088#1086
+      Caption = #1056#1077#1073#1088#1086
       TabOrder = 3
       OnClick = BtnDelEdgeClick
     end
@@ -118,7 +124,7 @@ object MainForm: TMainForm
       Top = 162
       Width = 202
       Height = 30
-      Caption = #8597'  '#1055#1077#1088#1077#1084#1077#1089#1090#1080#1090#1100
+      Caption = #1055#1077#1088#1077#1084#1077#1089#1090#1080#1090#1100
       TabOrder = 4
       OnClick = BtnMoveClick
     end
@@ -127,7 +133,7 @@ object MainForm: TMainForm
       Top = 196
       Width = 202
       Height = 30
-      Caption = #9678'  '#1042#1099#1076#1077#1083#1080#1090#1100' / '#1080#1079#1084#1077#1085#1080#1090#1100
+      Caption = #1042#1099#1076#1077#1083#1080#1090#1100' / '#1080#1079#1084#1077#1085#1080#1090#1100
       TabOrder = 5
       OnClick = BtnSelectClick
     end
@@ -299,7 +305,13 @@ object MainForm: TMainForm
       Width = 14
       Height = 452
       Align = alClient
-      Caption = #9658
+      Caption = #59244
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -13
+      Font.Name = 'Segoe MDL2 Assets'
+      Font.Style = []
+      ParentFont = False
       TabOrder = 0
       OnClick = BtnToggleRClick
     end
@@ -424,7 +436,13 @@ object MainForm: TMainForm
       Top = 2
       Width = 50
       Height = 24
-      Caption = #9668
+      Caption = #59232
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -13
+      Font.Name = 'Segoe MDL2 Assets'
+      Font.Style = []
+      ParentFont = False
       TabOrder = 0
       OnClick = BtnPrevClick
     end
@@ -433,7 +451,13 @@ object MainForm: TMainForm
       Top = 2
       Width = 50
       Height = 24
-      Caption = #9658
+      Caption = #59233
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -13
+      Font.Name = 'Segoe MDL2 Assets'
+      Font.Style = []
+      ParentFont = False
       TabOrder = 1
       OnClick = BtnNextClick
     end
@@ -442,7 +466,7 @@ object MainForm: TMainForm
       Top = 2
       Width = 80
       Height = 24
-      Caption = #9654' '#1040#1074#1090#1086
+      Caption = #1040#1074#1090#1086
       TabOrder = 2
       OnClick = BtnPlayClick
     end
@@ -481,7 +505,7 @@ object MainForm: TMainForm
       Width = 1058
       Height = 22
       Align = alClient
-      Caption = #9660' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
+      Caption = #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
       TabOrder = 0
       OnClick = BtnToggleBClick
       ExplicitWidth = 1056

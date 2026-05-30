@@ -548,8 +548,7 @@ begin
   FPbSide.OnMouseLeave := PnlSideMouseLeave;
   FPbSide.OnClick      := PnlSideClick;
 
-  // Кнопка закрытия
-  LblClose.Caption := #215; // символ ×
+  // Кнопка закрытия — Caption и шрифт заданы в DFM (Segoe MDL2 Assets ChromeClose)
 
   // Недавние файлы
   Recent := GetRecentFiles;

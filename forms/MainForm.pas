@@ -374,7 +374,7 @@ begin
   CbxAlgo.ItemIndex := 0;
 
   PanelStep.Visible    := True;
-  BtnToggleB.Caption   := #9660 + ' ' + #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+  BtnToggleB.Caption   := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
   Timer1.Enabled       := False;
   Timer1.Interval   := 1000;
 
@@ -1382,13 +1382,13 @@ begin
   begin
     // grip sits at the right edge of the panel
     PanelGripL.Left    := PanelLeft.Left + PanelLeft.Width;
-    BtnToggleL.Caption := #9668;   { ◄ collapse }
+    BtnToggleL.Caption := #59243;  { MDL2 ChevronLeft — collapse }
   end
   else
   begin
     // panel is hidden — move grip to the form's left edge
     PanelGripL.Left    := 0;
-    BtnToggleL.Caption := #9658;  { ► expand }
+    BtnToggleL.Caption := #59244; { MDL2 ChevronRight — expand }
   end;
 end;
 
@@ -1400,13 +1400,13 @@ begin
   begin
     // grip sits at the left edge of the right panel
     PanelGripR.Left    := PanelRight.Left - PanelGripR.Width;
-    BtnToggleR.Caption := #9658;   { ► collapse }
+    BtnToggleR.Caption := #59244;  { MDL2 ChevronRight — collapse }
   end
   else
   begin
     // panel is hidden — move grip to the form's right edge
     PanelGripR.Left    := ClientWidth - PanelGripR.Width;
-    BtnToggleR.Caption := #9668;  { ◄ expand }
+    BtnToggleR.Caption := #59243; { MDL2 ChevronLeft — expand }
   end;
 end;
 
@@ -1414,9 +1414,9 @@ procedure TMainForm.BtnToggleBClick(Sender: TObject);
 begin
   PanelStep.Visible := not PanelStep.Visible;
   if PanelStep.Visible then
-    BtnToggleB.Caption := #9660 + ' ' + #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
+    BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
   else
-    BtnToggleB.Caption := #9650 + ' ' + #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+    BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
   Redraw;
 end;
 
@@ -1447,7 +1447,7 @@ begin
     begin
       Dijkstra(StartN, FinN, FMainList, FWays, FSteps);
       PanelStep.Visible := True;
-      BtnToggleB.Caption := #9660' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+      BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
       FStepIdx := 0;
       ShowStep(0);
     end;
@@ -1455,13 +1455,13 @@ begin
     begin
       DFS(StartN, FinN, FMainList, FWays);
       PanelStep.Visible := False;
-      BtnToggleB.Caption := #9650' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+      BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
     end;
     2:
     begin
       BFS(StartN, FinN, FMainList, FWays);
       PanelStep.Visible := False;
-      BtnToggleB.Caption := #9650' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+      BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
     end;
   end;
 
