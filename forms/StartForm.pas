@@ -51,7 +51,7 @@ type
     FHoverCard     : Integer; // -1 = none
     FPbSide        : TPaintBox; // рисуем сайдбар здесь (TPanel.Canvas закрыт)
 
-    FTemplatePaths : array[0..7] of string;
+    FTemplatePaths : array[0..11] of string;
 
     procedure SwitchSection(Idx: Integer);
     procedure LoadRecentToListBox(LB: TListBox);
@@ -96,7 +96,7 @@ const
   CARD_PAD  = 16; // горизонтальный отступ от края PbTemplates
   CARD_TOP  = 16; // вертикальный отступ
 
-  TMPL_COUNT = 8;
+  TMPL_COUNT = 12;
 
   TMPL_NAMES : array[0..TMPL_COUNT - 1] of string =
     (#1055#1091#1089#1090#1086#1081' '#1075#1088#1072#1092,
@@ -106,7 +106,11 @@ const
      #1062#1080#1082#1083' C5',
      #1051#1080#1085#1077#1081#1085#1099#1081,
      #1044#1080#1075#1088#1072#1092,
-     #1057#1077#1090#1082#1072' 3'#215'3');
+     #1057#1077#1090#1082#1072' 3'#215'3',
+     #1047#1074#1077#1079#1076#1072' K1,5',
+     #1050#1086#1083#1077#1089#1086' W5',
+     #1044#1074#1091#1076#1086#1083#1100#1085#1099#1081,
+     #1051#1077#1089#1090#1085#1080#1094#1072);
 
 { ===== Вспомогательные: недавние файлы ===== }
 
@@ -364,6 +368,100 @@ begin
   end;
 end;
 
+procedure MakeStarTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'star.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'star.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 280, 230);
+    WriteVert(FV, 2, 280,  80);
+    WriteVert(FV, 3, 423, 184);
+    WriteVert(FV, 4, 368, 351);
+    WriteVert(FV, 5, 192, 351);
+    WriteVert(FV, 6, 137, 184);
+    WriteEdge(FE, 1, 2, 4);
+    WriteEdge(FE, 1, 3, 7);
+    WriteEdge(FE, 1, 4, 5);
+    WriteEdge(FE, 1, 5, 6);
+    WriteEdge(FE, 1, 6, 3);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
+procedure MakeWheelTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'wheel.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'wheel.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 280, 230);
+    WriteVert(FV, 2, 280,  80);
+    WriteVert(FV, 3, 423, 184);
+    WriteVert(FV, 4, 368, 351);
+    WriteVert(FV, 5, 192, 351);
+    WriteVert(FV, 6, 137, 184);
+    WriteEdge(FE, 2, 3, 5);
+    WriteEdge(FE, 3, 4, 4);
+    WriteEdge(FE, 4, 5, 7);
+    WriteEdge(FE, 5, 6, 3);
+    WriteEdge(FE, 6, 2, 6);
+    WriteEdge(FE, 1, 2, 4);
+    WriteEdge(FE, 1, 3, 6);
+    WriteEdge(FE, 1, 4, 3);
+    WriteEdge(FE, 1, 5, 5);
+    WriteEdge(FE, 1, 6, 7);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
+procedure MakeBipartiteTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'bipartite.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'bipartite.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 130, 150);
+    WriteVert(FV, 2, 130, 300);
+    WriteVert(FV, 3, 370, 100);
+    WriteVert(FV, 4, 370, 225);
+    WriteVert(FV, 5, 370, 350);
+    WriteEdge(FE, 1, 3, 4);
+    WriteEdge(FE, 1, 4, 7);
+    WriteEdge(FE, 1, 5, 3);
+    WriteEdge(FE, 2, 3, 6);
+    WriteEdge(FE, 2, 4, 5);
+    WriteEdge(FE, 2, 5, 2);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
+procedure MakeLadderTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'ladder.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'ladder.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 100, 150);
+    WriteVert(FV, 2, 220, 150);
+    WriteVert(FV, 3, 340, 150);
+    WriteVert(FV, 4, 460, 150);
+    WriteVert(FV, 5, 100, 310);
+    WriteVert(FV, 6, 220, 310);
+    WriteVert(FV, 7, 340, 310);
+    WriteVert(FV, 8, 460, 310);
+    WriteEdge(FE, 1, 2, 3);  WriteEdge(FE, 2, 3, 5);  WriteEdge(FE, 3, 4, 4);
+    WriteEdge(FE, 5, 6, 6);  WriteEdge(FE, 6, 7, 3);  WriteEdge(FE, 7, 8, 5);
+    WriteEdge(FE, 1, 5, 7);  WriteEdge(FE, 2, 6, 4);
+    WriteEdge(FE, 3, 7, 6);  WriteEdge(FE, 4, 8, 2);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
 procedure EnsureTemplatesExist;
 var
   Dir: string;
@@ -376,7 +474,11 @@ begin
   if not FileExists(Dir + 'cycle.vert')    then MakeCycleTemplate(Dir);
   if not FileExists(Dir + 'path.vert')     then MakePathTemplate(Dir);
   if not FileExists(Dir + 'directed.vert') then MakeDirectedTemplate(Dir);
-  if not FileExists(Dir + 'grid.vert')     then MakeGridTemplate(Dir);
+  if not FileExists(Dir + 'grid.vert')      then MakeGridTemplate(Dir);
+  if not FileExists(Dir + 'star.vert')      then MakeStarTemplate(Dir);
+  if not FileExists(Dir + 'wheel.vert')     then MakeWheelTemplate(Dir);
+  if not FileExists(Dir + 'bipartite.vert') then MakeBipartiteTemplate(Dir);
+  if not FileExists(Dir + 'ladder.vert')    then MakeLadderTemplate(Dir);
 end;
 
 { ===== TStartForm ===== }
@@ -402,7 +504,11 @@ begin
   FTemplatePaths[4] := ExeDir + 'Templates\cycle';
   FTemplatePaths[5] := ExeDir + 'Templates\path';
   FTemplatePaths[6] := ExeDir + 'Templates\directed';
-  FTemplatePaths[7] := ExeDir + 'Templates\grid';
+  FTemplatePaths[7]  := ExeDir + 'Templates\grid';
+  FTemplatePaths[8]  := ExeDir + 'Templates\star';
+  FTemplatePaths[9]  := ExeDir + 'Templates\wheel';
+  FTemplatePaths[10] := ExeDir + 'Templates\bipartite';
+  FTemplatePaths[11] := ExeDir + 'Templates\ladder';
 
   // Сайдбар: TPanel.Canvas защищён, поэтому рисуем через TPaintBox поверх панели
   PnlSide.Color := SIDE_BG;
@@ -897,6 +1003,82 @@ begin
       DrawMiniNode(ACanvas, 15, 68, NODE_R, OX, OY);
       DrawMiniNode(ACanvas, 50, 68, NODE_R, OX, OY);
       DrawMiniNode(ACanvas, 85, 68, NODE_R, OX, OY);
+    end;
+
+    8: // Звезда K1,5
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas, 60, 40, 60,  8,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 90, 30,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 79, 66,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 41, 66,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 30, 30,   OX, OY);
+      DrawMiniNode(ACanvas, 60, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 60,  8, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 90, 30, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 79, 66, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 41, 66, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 30, 30, NODE_R, OX, OY);
+    end;
+
+    9: // Колесо W5
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas, 60,  8, 90, 30,   OX, OY);
+      DrawMiniEdge(ACanvas, 90, 30, 79, 66,   OX, OY);
+      DrawMiniEdge(ACanvas, 79, 66, 41, 66,   OX, OY);
+      DrawMiniEdge(ACanvas, 41, 66, 30, 30,   OX, OY);
+      DrawMiniEdge(ACanvas, 30, 30, 60,  8,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 60,  8,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 90, 30,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 79, 66,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 41, 66,   OX, OY);
+      DrawMiniEdge(ACanvas, 60, 40, 30, 30,   OX, OY);
+      DrawMiniNode(ACanvas, 60, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 60,  8, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 90, 30, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 79, 66, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 41, 66, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 30, 30, NODE_R, OX, OY);
+    end;
+
+    10: // Двудольный K2,3
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas, 25, 26, 95, 10,   OX, OY);
+      DrawMiniEdge(ACanvas, 25, 26, 95, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 25, 26, 95, 70,   OX, OY);
+      DrawMiniEdge(ACanvas, 25, 60, 95, 10,   OX, OY);
+      DrawMiniEdge(ACanvas, 25, 60, 95, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 25, 60, 95, 70,   OX, OY);
+      DrawMiniNode(ACanvas, 25, 26, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 25, 60, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 95, 10, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 95, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 95, 70, NODE_R, OX, OY);
+    end;
+
+    11: // Лестница
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas, 12, 22, 42, 22,   OX, OY);
+      DrawMiniEdge(ACanvas, 42, 22, 72, 22,   OX, OY);
+      DrawMiniEdge(ACanvas, 72, 22,102, 22,   OX, OY);
+      DrawMiniEdge(ACanvas, 12, 58, 42, 58,   OX, OY);
+      DrawMiniEdge(ACanvas, 42, 58, 72, 58,   OX, OY);
+      DrawMiniEdge(ACanvas, 72, 58,102, 58,   OX, OY);
+      DrawMiniEdge(ACanvas, 12, 22, 12, 58,   OX, OY);
+      DrawMiniEdge(ACanvas, 42, 22, 42, 58,   OX, OY);
+      DrawMiniEdge(ACanvas, 72, 22, 72, 58,   OX, OY);
+      DrawMiniEdge(ACanvas,102, 22,102, 58,   OX, OY);
+      DrawMiniNode(ACanvas,  12, 22, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  42, 22, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  72, 22, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 102, 22, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  12, 58, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  42, 58, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  72, 58, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 102, 58, NODE_R, OX, OY);
     end;
   end;
 
