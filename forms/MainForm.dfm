@@ -413,7 +413,6 @@ object MainForm: TMainForm
     Align = alBottom
     BevelOuter = bvNone
     TabOrder = 2
-    Visible = False
     ExplicitTop = 444
     ExplicitWidth = 1056
     object LblStep: TLabel
@@ -485,7 +484,7 @@ object MainForm: TMainForm
       Width = 1058
       Height = 22
       Align = alClient
-      Caption = #9650' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
+      Caption = #9660' '#1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
       TabOrder = 0
       OnClick = BtnToggleBClick
       ExplicitWidth = 1056

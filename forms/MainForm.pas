@@ -344,8 +344,9 @@ begin
   CbxAlgo.Items.Add('BFS (в ширину)');
   CbxAlgo.ItemIndex := 0;
 
-  PanelStep.Visible := False;
-  Timer1.Enabled    := False;
+  PanelStep.Visible    := True;
+  BtnToggleB.Caption   := #9660 + ' ' + #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+  Timer1.Enabled       := False;
   Timer1.Interval   := 1000;
 
   { GrpEdge is overlaid on GrpVertex — pin its position in case the .dfm resource is stale }
