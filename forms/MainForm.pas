@@ -149,6 +149,7 @@ type
 
     { ---- Event handlers ---- }
     procedure FormCreate(Sender: TObject);
+    procedure FormShow(Sender: TObject);
     procedure FormResize(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
@@ -336,8 +337,6 @@ const
 { ===== Initialisation ===== }
 
 procedure TMainForm.FormCreate(Sender: TObject);
-var
-  IconPath: string;
 begin
   HeadCreate(FMainList);
   FBuffer      := TBitmap.Create;
@@ -389,12 +388,18 @@ begin
   Caption := 'SmartGraph';
   AdjustSidePanelHeights;
 
-  { Явно загружаем иконку — .res может не содержать актуальный MAINICON }
+end;
+
+procedure TMainForm.FormShow(Sender: TObject);
+var
+  IconPath: string;
+begin
   IconPath := ExtractFilePath(Application.ExeName) + 'SmartGraph_Icon1.ico';
   if FileExists(IconPath) then
   begin
     Application.Icon.LoadFromFile(IconPath);
-    Icon.Assign(Application.Icon);
+    SendMessage(Handle, WM_SETICON, ICON_BIG,   Application.Icon.Handle);
+    SendMessage(Handle, WM_SETICON, ICON_SMALL, Application.Icon.Handle);
   end;
 end;
 
