@@ -149,7 +149,6 @@ type
 
     { ---- Event handlers ---- }
     procedure FormCreate(Sender: TObject);
-    procedure FormShow(Sender: TObject);
     procedure FormResize(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
@@ -387,20 +386,6 @@ begin
   SetMode(emAddVertex);
   Caption := 'SmartGraph';
   AdjustSidePanelHeights;
-
-end;
-
-procedure TMainForm.FormShow(Sender: TObject);
-var
-  IconPath: string;
-begin
-  IconPath := ExtractFilePath(Application.ExeName) + 'SmartGraph_Icon1.ico';
-  if FileExists(IconPath) then
-  begin
-    Application.Icon.LoadFromFile(IconPath);
-    SendMessage(Handle, WM_SETICON, ICON_BIG,   Application.Icon.Handle);
-    SendMessage(Handle, WM_SETICON, ICON_SMALL, Application.Icon.Handle);
-  end;
 end;
 
 procedure TMainForm.AdjustSidePanelHeights;

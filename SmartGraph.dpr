@@ -31,9 +31,11 @@ uses
 {$R *.res}
 
 var
-  Splash   : TSplashForm;
-  Start    : TStartForm;
-  CmdFile  : string;
+  Splash    : TSplashForm;
+  Start     : TStartForm;
+  CmdFile   : string;
+  BigIcon   : HICON;
+  SmallIcon : HICON;
 
 begin
   Application.Initialize;
@@ -91,6 +93,19 @@ begin
       FreeAndNil(Start);
     end;
   end;
+
+  { Устанавливаем иконку после того как все окна созданы и показаны.
+    LoadImage с явными размерами обходит проблему сброса иконки VCL-стилем. }
+  BigIcon   := LoadImage(HInstance, 'MAINICON', IMAGE_ICON,
+                  GetSystemMetrics(SM_CXICON),   GetSystemMetrics(SM_CYICON),
+                  LR_SHARED);
+  SmallIcon := LoadImage(HInstance, 'MAINICON', IMAGE_ICON,
+                  GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
+                  LR_SHARED);
+  if BigIcon <> 0 then
+    SendMessage(SMainForm.Handle, WM_SETICON, ICON_BIG,   BigIcon);
+  if SmallIcon <> 0 then
+    SendMessage(SMainForm.Handle, WM_SETICON, ICON_SMALL, SmallIcon);
 
   Application.Run;
 end.
