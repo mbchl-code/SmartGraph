@@ -5,6 +5,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, Menus, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Math,
+  System.UITypes,
   GraphTypes, GraphList, GraphAlgorithms, GraphDraw, GraphFile,
   MatrixForm, AboutForm;
 
@@ -1996,7 +1997,7 @@ begin
   VCount := GetVertexCount(FMainList);
   if VCount = 0 then
   begin
-    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090.');
+    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
     Exit;
   end;
   ECount   := 0;
