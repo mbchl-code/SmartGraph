@@ -51,7 +51,7 @@ type
     FHoverCard     : Integer; // -1 = none
     FPbSide        : TPaintBox; // рисуем сайдбар здесь (TPanel.Canvas закрыт)
 
-    FTemplatePaths : array[0..3] of string;
+    FTemplatePaths : array[0..7] of string;
 
     procedure SwitchSection(Idx: Integer);
     procedure LoadRecentToListBox(LB: TListBox);
@@ -96,11 +96,17 @@ const
   CARD_PAD  = 16; // горизонтальный отступ от края PbTemplates
   CARD_TOP  = 16; // вертикальный отступ
 
-  TMPL_NAMES : array[0..3] of string =
+  TMPL_COUNT = 8;
+
+  TMPL_NAMES : array[0..TMPL_COUNT - 1] of string =
     (#1055#1091#1089#1090#1086#1081' '#1075#1088#1072#1092,
      #1044#1077#1088#1077#1074#1086,
      #1058#1088#1072#1085#1089#1087#1086#1088#1090#1085#1072#1103' '#1089#1077#1090#1100,
-     #1055#1086#1083#1085#1099#1081' K4');
+     #1055#1086#1083#1085#1099#1081' K4',
+     #1062#1080#1082#1083' C5',
+     #1051#1080#1085#1077#1081#1085#1099#1081,
+     #1044#1080#1075#1088#1072#1092,
+     #1057#1077#1090#1082#1072' 3'#215'3');
 
 { ===== Вспомогательные: недавние файлы ===== }
 
@@ -268,18 +274,109 @@ begin
   end;
 end;
 
+procedure MakeCycleTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'cycle.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'cycle.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 250,  50);
+    WriteVert(FV, 2, 393, 154);
+    WriteVert(FV, 3, 338, 321);
+    WriteVert(FV, 4, 162, 321);
+    WriteVert(FV, 5, 107, 154);
+    WriteEdge(FE, 1, 2, 5);
+    WriteEdge(FE, 2, 3, 7);
+    WriteEdge(FE, 3, 4, 4);
+    WriteEdge(FE, 4, 5, 6);
+    WriteEdge(FE, 5, 1, 3);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
+procedure MakePathTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'path.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'path.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1,  80, 200);
+    WriteVert(FV, 2, 180, 200);
+    WriteVert(FV, 3, 280, 200);
+    WriteVert(FV, 4, 380, 200);
+    WriteVert(FV, 5, 480, 200);
+    WriteEdge(FE, 1, 2, 4);
+    WriteEdge(FE, 2, 3, 7);
+    WriteEdge(FE, 3, 4, 3);
+    WriteEdge(FE, 4, 5, 5);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
+procedure MakeDirectedTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'directed.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'directed.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 100, 150);
+    WriteVert(FV, 2, 300,  80);
+    WriteVert(FV, 3, 460, 200);
+    WriteVert(FV, 4, 300, 320);
+    WriteVert(FV, 5, 100, 320);
+    WriteEdge(FE, 1, 2, 5, True);
+    WriteEdge(FE, 2, 3, 4, True);
+    WriteEdge(FE, 3, 4, 6, True);
+    WriteEdge(FE, 4, 5, 7, True);
+    WriteEdge(FE, 5, 1, 3, True);
+    WriteEdge(FE, 1, 3, 8, True);
+    WriteEdge(FE, 2, 4, 2, True);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
+procedure MakeGridTemplate(const Dir: string);
+var FV: TVertexFile; FE: TEdgeFile;
+begin
+  AssignFile(FV, Dir + 'grid.vert'); Rewrite(FV);
+  AssignFile(FE, Dir + 'grid.edge'); Rewrite(FE);
+  try
+    WriteVert(FV, 1, 130, 130);
+    WriteVert(FV, 2, 280, 130);
+    WriteVert(FV, 3, 430, 130);
+    WriteVert(FV, 4, 130, 280);
+    WriteVert(FV, 5, 280, 280);
+    WriteVert(FV, 6, 430, 280);
+    WriteVert(FV, 7, 130, 430);
+    WriteVert(FV, 8, 280, 430);
+    WriteVert(FV, 9, 430, 430);
+    WriteEdge(FE, 1, 2, 3);  WriteEdge(FE, 2, 3, 5);
+    WriteEdge(FE, 4, 5, 4);  WriteEdge(FE, 5, 6, 6);
+    WriteEdge(FE, 7, 8, 2);  WriteEdge(FE, 8, 9, 7);
+    WriteEdge(FE, 1, 4, 6);  WriteEdge(FE, 4, 7, 5);
+    WriteEdge(FE, 2, 5, 4);  WriteEdge(FE, 5, 8, 7);
+    WriteEdge(FE, 3, 6, 3);  WriteEdge(FE, 6, 9, 2);
+  finally
+    CloseFile(FV); CloseFile(FE);
+  end;
+end;
+
 procedure EnsureTemplatesExist;
 var
   Dir: string;
 begin
   Dir := ExtractFilePath(Application.ExeName) + 'Templates\';
-  if not DirectoryExists(Dir) then
-  begin
-    CreateDir(Dir);
-    MakeTreeTemplate(Dir);
-    MakeNetworkTemplate(Dir);
-    MakeCompleteTemplate(Dir);
-  end;
+  if not DirectoryExists(Dir) then CreateDir(Dir);
+  if not FileExists(Dir + 'tree.vert')     then MakeTreeTemplate(Dir);
+  if not FileExists(Dir + 'network.vert')  then MakeNetworkTemplate(Dir);
+  if not FileExists(Dir + 'complete.vert') then MakeCompleteTemplate(Dir);
+  if not FileExists(Dir + 'cycle.vert')    then MakeCycleTemplate(Dir);
+  if not FileExists(Dir + 'path.vert')     then MakePathTemplate(Dir);
+  if not FileExists(Dir + 'directed.vert') then MakeDirectedTemplate(Dir);
+  if not FileExists(Dir + 'grid.vert')     then MakeGridTemplate(Dir);
 end;
 
 { ===== TStartForm ===== }
@@ -302,6 +399,10 @@ begin
   FTemplatePaths[1] := ExeDir + 'Templates\tree';
   FTemplatePaths[2] := ExeDir + 'Templates\network';
   FTemplatePaths[3] := ExeDir + 'Templates\complete';
+  FTemplatePaths[4] := ExeDir + 'Templates\cycle';
+  FTemplatePaths[5] := ExeDir + 'Templates\path';
+  FTemplatePaths[6] := ExeDir + 'Templates\directed';
+  FTemplatePaths[7] := ExeDir + 'Templates\grid';
 
   // Сайдбар: TPanel.Canvas защищён, поэтому рисуем через TPaintBox поверх панели
   PnlSide.Color := SIDE_BG;
@@ -560,12 +661,16 @@ end;
 { ===== Карточки шаблонов ===== }
 
 function TStartForm.CardRect(Idx: Integer): TRect;
+var
+  Col, Row: Integer;
 begin
+  Col := Idx mod 4;
+  Row := Idx div 4;
   Result := Rect(
-    CARD_PAD + Idx * (CARD_W + CARD_GAP),
-    CARD_TOP,
-    CARD_PAD + Idx * (CARD_W + CARD_GAP) + CARD_W,
-    CARD_TOP + CARD_H
+    CARD_PAD + Col * (CARD_W + CARD_GAP),
+    CARD_TOP + Row * (CARD_H + CARD_GAP),
+    CARD_PAD + Col * (CARD_W + CARD_GAP) + CARD_W,
+    CARD_TOP + Row * (CARD_H + CARD_GAP) + CARD_H
   );
 end;
 
@@ -575,7 +680,7 @@ var
   R : TRect;
 begin
   Result := -1;
-  for i := 0 to 3 do
+  for i := 0 to TMPL_COUNT - 1 do
   begin
     R := CardRect(i);
     if (X >= R.Left) and (X <= R.Right) and
@@ -585,6 +690,26 @@ begin
       Exit;
     end;
   end;
+end;
+
+procedure DrawMiniArrow(C: TCanvas; X1, Y1, X2, Y2, OX, OY: Integer);
+const
+  AL = 6;
+var
+  dx, dy, Len: Double;
+begin
+  C.MoveTo(OX + X1, OY + Y1);
+  C.LineTo(OX + X2, OY + Y2);
+  dx := X2 - X1; dy := Y2 - Y1;
+  Len := Sqrt(dx * dx + dy * dy);
+  if Len < 1 then Exit;
+  dx := dx / Len; dy := dy / Len;
+  C.MoveTo(OX + X2, OY + Y2);
+  C.LineTo(Round(OX + X2 - AL * dx + AL * 0.5 * (-dy)),
+           Round(OY + Y2 - AL * dy + AL * 0.5 * dx));
+  C.MoveTo(OX + X2, OY + Y2);
+  C.LineTo(Round(OX + X2 - AL * dx - AL * 0.5 * (-dy)),
+           Round(OY + Y2 - AL * dy - AL * 0.5 * dx));
 end;
 
 procedure DrawMiniEdge(C: TCanvas; X1, Y1, X2, Y2, OX, OY: Integer);
@@ -704,6 +829,75 @@ begin
       DrawMiniNode(ACanvas,104, 76, NODE_R, OX, OY);
       DrawMiniNode(ACanvas, 60, 50, NODE_R, OX, OY);
     end;
+
+    4: // Цикл C5
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas, 60,  8, 89, 29,   OX, OY);
+      DrawMiniEdge(ACanvas, 89, 29, 78, 62,   OX, OY);
+      DrawMiniEdge(ACanvas, 78, 62, 42, 62,   OX, OY);
+      DrawMiniEdge(ACanvas, 42, 62, 32, 29,   OX, OY);
+      DrawMiniEdge(ACanvas, 32, 29, 60,  8,   OX, OY);
+      DrawMiniNode(ACanvas, 60,  8, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 89, 29, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 78, 62, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 42, 62, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 32, 29, NODE_R, OX, OY);
+    end;
+
+    5: // Линейный граф
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas,  12, 40,  36, 40,   OX, OY);
+      DrawMiniEdge(ACanvas,  36, 40,  60, 40,   OX, OY);
+      DrawMiniEdge(ACanvas,  60, 40,  84, 40,   OX, OY);
+      DrawMiniEdge(ACanvas,  84, 40, 108, 40,   OX, OY);
+      DrawMiniNode(ACanvas,  12, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  36, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  60, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  84, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 108, 40, NODE_R, OX, OY);
+    end;
+
+    6: // Диграф
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniArrow(ACanvas,  60, 10, 100, 42,   OX, OY);
+      DrawMiniArrow(ACanvas, 100, 42,  60, 74,   OX, OY);
+      DrawMiniArrow(ACanvas,  60, 74,  20, 42,   OX, OY);
+      DrawMiniArrow(ACanvas,  20, 42,  60, 10,   OX, OY);
+      DrawMiniArrow(ACanvas, 100, 42,  20, 42,   OX, OY);
+      DrawMiniNode(ACanvas,  60, 10, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 100, 42, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  60, 74, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas,  20, 42, NODE_R, OX, OY);
+    end;
+
+    7: // Сетка 3x3
+    begin
+      ACanvas.Pen.Width := 1;
+      DrawMiniEdge(ACanvas, 15, 12, 50, 12,   OX, OY);
+      DrawMiniEdge(ACanvas, 50, 12, 85, 12,   OX, OY);
+      DrawMiniEdge(ACanvas, 15, 40, 50, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 50, 40, 85, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 15, 68, 50, 68,   OX, OY);
+      DrawMiniEdge(ACanvas, 50, 68, 85, 68,   OX, OY);
+      DrawMiniEdge(ACanvas, 15, 12, 15, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 15, 40, 15, 68,   OX, OY);
+      DrawMiniEdge(ACanvas, 50, 12, 50, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 50, 40, 50, 68,   OX, OY);
+      DrawMiniEdge(ACanvas, 85, 12, 85, 40,   OX, OY);
+      DrawMiniEdge(ACanvas, 85, 40, 85, 68,   OX, OY);
+      DrawMiniNode(ACanvas, 15, 12, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 50, 12, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 85, 12, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 15, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 50, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 85, 40, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 15, 68, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 50, 68, NODE_R, OX, OY);
+      DrawMiniNode(ACanvas, 85, 68, NODE_R, OX, OY);
+    end;
   end;
 
   // Название карточки снизу
@@ -727,7 +921,7 @@ begin
   PbTemplates.Canvas.FillRect(Rect(0, 0,
     PbTemplates.Width, PbTemplates.Height));
 
-  for i := 0 to 3 do
+  for i := 0 to TMPL_COUNT - 1 do
   begin
     R := CardRect(i);
     DrawCard(PbTemplates.Canvas, i, R, i = FHoverCard);
