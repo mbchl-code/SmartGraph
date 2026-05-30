@@ -16,6 +16,7 @@ uses
   MainForm in 'forms\MainForm.pas' {MainForm},
   MatrixForm in 'forms\MatrixForm.pas' {MatrixWindow},
   AboutForm in 'forms\AboutForm.pas' {AboutWindow},
+  ColorPalette in 'forms\ColorPalette.pas',
   GraphTypes in 'core\GraphTypes.pas',
   GraphList in 'core\GraphList.pas',
   GraphAlgorithms in 'core\GraphAlgorithms.pas',

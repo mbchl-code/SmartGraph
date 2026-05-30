@@ -135,7 +135,7 @@ object MainForm: TMainForm
       Left = 4
       Top = 234
       Width = 202
-      Height = 214
+      Height = 280
       Caption = ' '#1042#1077#1088#1096#1080#1085#1072' '
       TabOrder = 6
       object LblVSize: TLabel
@@ -154,21 +154,21 @@ object MainForm: TMainForm
       end
       object LblVBorder: TLabel
         Left = 8
-        Top = 96
+        Top = 120
         Width = 52
         Height = 17
         Caption = #1043#1088#1072#1085#1080#1094#1072':'
       end
       object LblVText: TLabel
         Left = 8
-        Top = 141
+        Top = 188
         Width = 34
         Height = 17
         Caption = #1058#1077#1082#1089#1090':'
       end
       object LblVLabel: TLabel
         Left = 8
-        Top = 190
+        Top = 256
         Width = 53
         Height = 17
         Caption = #1053#1072#1076#1087#1080#1089#1100':'
@@ -184,34 +184,34 @@ object MainForm: TMainForm
         Value = 22
         OnChange = SpnVSizeChange
       end
-      object CbxVBack: TColorBox
+      object CbxVBack: TColorPalette
         Left = 8
         Top = 70
         Width = 186
-        Height = 22
+        Height = 46
         Selected = clWhite
         TabOrder = 1
         OnChange = CbxVBackChange
       end
-      object CbxVBorder: TColorBox
+      object CbxVBorder: TColorPalette
         Left = 8
-        Top = 114
+        Top = 138
         Width = 186
-        Height = 22
+        Height = 46
         TabOrder = 2
         OnChange = CbxVBorderChange
       end
-      object CbxVText: TColorBox
+      object CbxVText: TColorPalette
         Left = 8
-        Top = 159
+        Top = 206
         Width = 186
-        Height = 22
+        Height = 46
         TabOrder = 3
         OnChange = CbxVTextChange
       end
       object EdtVLabel: TEdit
         Left = 90
-        Top = 187
+        Top = 253
         Width = 104
         Height = 25
         MaxLength = 40
@@ -223,7 +223,7 @@ object MainForm: TMainForm
       Left = 4
       Top = 234
       Width = 202
-      Height = 174
+      Height = 200
       Caption = ' '#1056#1077#1073#1088#1086' '
       TabOrder = 7
       object LblEWeight: TLabel
@@ -242,7 +242,7 @@ object MainForm: TMainForm
       end
       object LblEDir: TLabel
         Left = 8
-        Top = 120
+        Top = 146
         Width = 186
         Height = 17
         AutoSize = False
@@ -259,17 +259,17 @@ object MainForm: TMainForm
         Value = 1
         OnChange = SpnEWeightChange
       end
-      object CbxEColor: TColorBox
+      object CbxEColor: TColorPalette
         Left = 8
         Top = 70
         Width = 186
-        Height = 22
+        Height = 46
         TabOrder = 1
         OnChange = CbxEColorChange
       end
       object ChkDirected: TCheckBox
         Left = 8
-        Top = 96
+        Top = 120
         Width = 186
         Height = 22
         Caption = #1054#1088#1080#1077#1085#1090#1080#1088#1086#1074#1072#1085#1085#1086#1077
@@ -278,7 +278,7 @@ object MainForm: TMainForm
       end
       object BtnFlipDir: TButton
         Left = 8
-        Top = 140
+        Top = 166
         Width = 186
         Height = 26
         Caption = #8596'  '#1055#1077#1088#1077#1074#1077#1088#1085#1091#1090#1100' '#1085#1072#1087#1088#1072#1074#1083#1077#1085#1080#1077

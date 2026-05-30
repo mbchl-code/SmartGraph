@@ -7,7 +7,7 @@ uses
   Dialogs, Menus, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Math,
   System.UITypes,
   GraphTypes, GraphList, GraphAlgorithms, GraphDraw, GraphFile,
-  MatrixForm, AboutForm;
+  MatrixForm, AboutForm, ColorPalette;
 
 const
   MAX_UNDO = 20;
@@ -98,18 +98,18 @@ type
     LblVSize    : TLabel;
     SpnVSize    : TSpinEdit;
     LblVBack    : TLabel;
-    CbxVBack    : TColorBox;
+    CbxVBack    : TColorPalette;
     LblVBorder  : TLabel;
-    CbxVBorder  : TColorBox;
+    CbxVBorder  : TColorPalette;
     LblVText    : TLabel;
-    CbxVText    : TColorBox;
+    CbxVText    : TColorPalette;
     LblVLabel   : TLabel;
     EdtVLabel   : TEdit;
     GrpEdge     : TGroupBox;
     LblEWeight  : TLabel;
     SpnEWeight  : TSpinEdit;
     LblEColor   : TLabel;
-    CbxEColor   : TColorBox;
+    CbxEColor   : TColorPalette;
     ChkDirected : TCheckBox;
     LblEDir     : TLabel;
     BtnFlipDir  : TButton;

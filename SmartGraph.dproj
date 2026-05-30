@@ -165,6 +165,7 @@
         <DCCReference Include="forms\AboutForm.pas">
             <Form>AboutWindow</Form>
         </DCCReference>
+        <DCCReference Include="forms\ColorPalette.pas"/>
         <DCCReference Include="core\GraphTypes.pas"/>
         <DCCReference Include="core\GraphList.pas"/>
         <DCCReference Include="core\GraphAlgorithms.pas"/>
