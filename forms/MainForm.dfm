@@ -190,7 +190,6 @@ object MainForm: TMainForm
         Width = 186
         Height = 46
         Selected = clWhite
-        TabOrder = 1
         OnChange = CbxVBackChange
       end
       object CbxVBorder: TColorPalette
@@ -198,7 +197,6 @@ object MainForm: TMainForm
         Top = 138
         Width = 186
         Height = 46
-        TabOrder = 2
         OnChange = CbxVBorderChange
       end
       object CbxVText: TColorPalette
@@ -206,7 +204,6 @@ object MainForm: TMainForm
         Top = 206
         Width = 186
         Height = 46
-        TabOrder = 3
         OnChange = CbxVTextChange
       end
       object EdtVLabel: TEdit
@@ -264,7 +261,6 @@ object MainForm: TMainForm
         Top = 70
         Width = 186
         Height = 46
-        TabOrder = 1
         OnChange = CbxEColorChange
       end
       object ChkDirected: TCheckBox
