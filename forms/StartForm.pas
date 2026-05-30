@@ -97,7 +97,10 @@ const
   CARD_TOP  = 16; // вертикальный отступ
 
   TMPL_NAMES : array[0..3] of string =
-    ('Пустой граф', 'Дерево', 'Транспортная сеть', 'Полный K4');
+    (#1055#1091#1089#1090#1086#1081' '#1075#1088#1072#1092,
+     #1044#1077#1088#1077#1074#1086,
+     #1058#1088#1072#1085#1089#1087#1086#1088#1090#1085#1072#1103' '#1089#1077#1090#1100,
+     #1055#1086#1083#1085#1099#1081' K4');
 
 { ===== Вспомогательные: недавние файлы ===== }
 
@@ -159,8 +162,8 @@ begin
   if FileAge(BaseName + '.vert', FT) then
   begin
     Diff := Trunc(Date - FT);
-    if Diff <= 0 then Result := 'Сегодня'
-    else if Diff = 1 then Result := 'Вчера'
+    if Diff <= 0 then Result := #1057#1077#1075#1086#1076#1085#1103
+    else if Diff = 1 then Result := #1042#1095#1077#1088#1072
     else Result := FormatDateTime('dd.mm.yyyy', FT);
   end;
 end;
@@ -351,7 +354,8 @@ end;
 
 procedure TStartForm.PnlSidePaint(Sender: TObject);
 const
-  LABELS : array[0..NAV_COUNT - 1] of string = ('Главная', 'Создать', 'Открыть');
+  LABELS : array[0..NAV_COUNT - 1] of string =
+    (#1043#1083#1072#1074#1085#1072#1103, #1057#1086#1079#1076#1072#1090#1100, #1054#1090#1082#1088#1099#1090#1100);
 var
   C  : TCanvas;
   i  : Integer;

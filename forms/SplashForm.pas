@@ -50,7 +50,7 @@ procedure TSplashForm.FormCreate(Sender: TObject);
 begin
   FCurrentProgress := 0;
   FTargetProgress  := 0;
-  FStatusText      := 'Инициализация...';
+  FStatusText      := #1048#1085#1080#1094#1080#1072#1083#1080#1079#1072#1094#1080#1103'...';
   AnimTimer.Enabled := True;
 end;
 
@@ -164,8 +164,8 @@ begin
   Canvas.Font.Size  := 10;
   Canvas.Font.Style := [];
   Canvas.Font.Color := RGB(85, 115, 165);
-  TxtW := Canvas.TextWidth('Инструмент для задач на графах');
-  Canvas.TextOut((FW - TxtW) div 2, HDR_H + 14, 'Инструмент для задач на графах');
+  TxtW := Canvas.TextWidth(#1048#1085#1089#1090#1088#1091#1084#1077#1085#1090' '#1076#1083#1103' '#1079#1072#1076#1072#1095' '#1085#1072' '#1075#1088#1072#1092#1072#1093);
+  Canvas.TextOut((FW - TxtW) div 2, HDR_H + 14, #1048#1085#1089#1090#1088#1091#1084#1077#1085#1090' '#1076#1083#1103' '#1079#1072#1076#1072#1095' '#1085#1072' '#1075#1088#1072#1092#1072#1093);
 
   // Версия справа на той же строке
   Canvas.Font.Size  := 9;
