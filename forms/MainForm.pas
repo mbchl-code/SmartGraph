@@ -909,7 +909,7 @@ begin
     FModified    := False;
     FNextName    := GetVertexCount(FMainList) + 1;
     RefreshCbx;
-    Redraw;
+    FitGraph;
   except
     on E: Exception do
       ShowMessage('Ошибка открытия: ' + E.Message);
