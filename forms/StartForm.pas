@@ -16,6 +16,7 @@ type
     PnlHome      : TPanel;
       LblHomeTitle : TLabel;
       LblNoRecent  : TLabel;
+      BtnAbout     : TButton;
       LbRecent     : TListBox;
     PnlCreate    : TPanel;
       LblCreateTitle : TLabel;
@@ -45,6 +46,7 @@ type
     procedure PbTemplatesClick(Sender: TObject);
     procedure BtnBrowseClick(Sender: TObject);
     procedure LblCloseClick(Sender: TObject);
+    procedure BtnAboutClick(Sender: TObject);
 
   private
     FActiveSection : Integer; // 0=Home, 1=Create, 2=Open
@@ -75,6 +77,8 @@ procedure AddRecentFile(const BaseName: string);
 procedure EnsureTemplatesExist;
 
 implementation
+
+uses AboutForm;
 
 {$R *.dfm}
 
@@ -1207,6 +1211,16 @@ begin
     Action       := saTemplate;
     SelectedPath := FTemplatePaths[Idx];
     ModalResult  := mrOk;
+  end;
+end;
+
+procedure TStartForm.BtnAboutClick(Sender: TObject);
+begin
+  AboutWindow := TAboutWindow.Create(Self);
+  try
+    AboutWindow.LoadAbout(ExtractFilePath(Application.ExeName) + 'About.txt');
+  finally
+    AboutWindow.Free;
   end;
 end;
 

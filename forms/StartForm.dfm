@@ -92,6 +92,21 @@ object StartForm: TStartForm
       ParentFont = False
       Visible = False
     end
+    object BtnAbout: TButton
+      Left = 460
+      Top = 22
+      Width = 150
+      Height = 28
+      Caption = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 1
+      OnClick = BtnAboutClick
+    end
     object LbRecent: TListBox
       Left = 32
       Top = 62
