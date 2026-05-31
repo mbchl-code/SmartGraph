@@ -65,9 +65,32 @@ object StartForm: TStartForm
     Color = clWhite
     ParentBackground = False
     TabOrder = 2
+    object LblNewGraph: TLabel
+      Left = 32
+      Top = 28
+      Width = 100
+      Height = 17
+      Caption = #1053#1086#1074#1099#1081' '#1075#1088#1072#1092
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 3355443
+      Font.Height = -13
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object PbNewGraph: TPaintBox
+      Left = 32
+      Top = 52
+      Width = 140
+      Height = 130
+      OnClick = PbNewGraphClick
+      OnMouseLeave = PbNewGraphMouseLeave
+      OnMouseMove = PbNewGraphMouseMove
+      OnPaint = PbNewGraphPaint
+    end
     object LblHomeTitle: TLabel
       Left = 32
-      Top = 30
+      Top = 200
       Width = 204
       Height = 17
       Caption = #1055#1086#1089#1083#1077#1076#1085#1080#1077' '#1092#1072#1081#1083#1099
@@ -80,7 +103,7 @@ object StartForm: TStartForm
     end
     object LblNoRecent: TLabel
       Left = 32
-      Top = 110
+      Top = 268
       Width = 552
       Height = 15
       Caption = #1053#1077#1090' '#1085#1077#1076#1072#1074#1085#1080#1093' '#1092#1072#1081#1083#1086#1074'. '#1054#1090#1082#1088#1086#1081#1090#1077' '#1080#1083#1080' '#1089#1086#1079#1076#1072#1081#1090#1077' '#1075#1088#1072#1092'.'
@@ -109,9 +132,9 @@ object StartForm: TStartForm
     end
     object LbRecent: TListBox
       Left = 32
-      Top = 62
+      Top = 224
       Width = 575
-      Height = 470
+      Height = 318
       Style = lbOwnerDrawFixed
       BorderStyle = bsNone
       Color = clWhite

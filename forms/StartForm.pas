@@ -14,6 +14,8 @@ type
     PnlSide      : TPanel;
     PnlSep       : TPanel;
     PnlHome      : TPanel;
+      LblNewGraph  : TLabel;
+      PbNewGraph   : TPaintBox;
       LblHomeTitle : TLabel;
       LblNoRecent  : TLabel;
       BtnAbout     : TButton;
@@ -47,11 +49,16 @@ type
     procedure BtnBrowseClick(Sender: TObject);
     procedure LblCloseClick(Sender: TObject);
     procedure BtnAboutClick(Sender: TObject);
+    procedure PbNewGraphPaint(Sender: TObject);
+    procedure PbNewGraphClick(Sender: TObject);
+    procedure PbNewGraphMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+    procedure PbNewGraphMouseLeave(Sender: TObject);
 
   private
     FActiveSection : Integer; // 0=Home, 1=Create, 2=Open
     FHoverSection  : Integer; // -1 = none
     FHoverCard     : Integer; // -1 = none
+    FHoverNew      : Boolean;
     FPbSide        : TPaintBox; // рисуем сайдбар здесь (TPanel.Canvas закрыт)
 
     FTemplatePaths : array[0..11] of string;
@@ -1211,6 +1218,38 @@ begin
     Action       := saTemplate;
     SelectedPath := FTemplatePaths[Idx];
     ModalResult  := mrOk;
+  end;
+end;
+
+procedure TStartForm.PbNewGraphPaint(Sender: TObject);
+begin
+  DrawCard(PbNewGraph.Canvas, 0,
+           Rect(0, 0, PbNewGraph.Width, PbNewGraph.Height), FHoverNew);
+end;
+
+procedure TStartForm.PbNewGraphClick(Sender: TObject);
+begin
+  Action       := saNew;
+  SelectedPath := '';
+  ModalResult  := mrOk;
+end;
+
+procedure TStartForm.PbNewGraphMouseMove(Sender: TObject; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  if not FHoverNew then
+  begin
+    FHoverNew := True;
+    PbNewGraph.Invalidate;
+  end;
+end;
+
+procedure TStartForm.PbNewGraphMouseLeave(Sender: TObject);
+begin
+  if FHoverNew then
+  begin
+    FHoverNew := False;
+    PbNewGraph.Invalidate;
   end;
 end;
 
