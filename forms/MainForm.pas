@@ -1,4 +1,5 @@
-﻿unit MainForm;
+﻿{$CODEPAGE UTF8}
+unit MainForm;
 
 interface
 
@@ -374,7 +375,7 @@ begin
   CbxAlgo.ItemIndex := 0;
 
   PanelStep.Visible    := True;
-  BtnToggleB.Caption   := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+  BtnToggleB.Caption   := 'Шаги алгоритма';
   Timer1.Enabled       := False;
   Timer1.Interval   := 1000;
 
@@ -1414,9 +1415,9 @@ procedure TMainForm.BtnToggleBClick(Sender: TObject);
 begin
   PanelStep.Visible := not PanelStep.Visible;
   if PanelStep.Visible then
-    BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072
+    BtnToggleB.Caption := 'Шаги алгоритма'
   else
-    BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+    BtnToggleB.Caption := 'Шаги алгоритма';
   Redraw;
 end;
 
@@ -1447,7 +1448,7 @@ begin
     begin
       Dijkstra(StartN, FinN, FMainList, FWays, FSteps);
       PanelStep.Visible := True;
-      BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+      BtnToggleB.Caption := 'Шаги алгоритма';
       FStepIdx := 0;
       ShowStep(0);
     end;
@@ -1455,13 +1456,13 @@ begin
     begin
       DFS(StartN, FinN, FMainList, FWays);
       PanelStep.Visible := False;
-      BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+      BtnToggleB.Caption := 'Шаги алгоритма';
     end;
     2:
     begin
       BFS(StartN, FinN, FMainList, FWays);
       PanelStep.Visible := False;
-      BtnToggleB.Caption := #1064#1072#1075#1080' '#1072#1083#1075#1086#1088#1080#1090#1084#1072;
+      BtnToggleB.Caption := 'Шаги алгоритма';
     end;
   end;
 
@@ -2017,13 +2018,13 @@ var
   S : string;
   N : Integer;
 begin
-  S := InputBox(#1062#1077#1087#1086#1095#1082#1072,
-    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1074#1077#1088#1096#1080#1085' (2..15):', '4');
+  S := InputBox('Цепочка',
+    'Количество вершин (2..15):', '4');
   if S = '' then Exit;
   N := StrToIntDef(S, 0);
   if (N < 2) or (N > 15) then
   begin
-    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 15.');
+    ShowMessage('Значение должно быть от 2 до 15.');
     Exit;
   end;
   InsertTopology(0, N);
@@ -2034,13 +2035,13 @@ var
   S : string;
   N : Integer;
 begin
-  S := InputBox(#1062#1080#1082#1083,
-    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1074#1077#1088#1096#1080#1085' (2..15):', '5');
+  S := InputBox('Цикл',
+    'Количество вершин (2..15):', '5');
   if S = '' then Exit;
   N := StrToIntDef(S, 0);
   if (N < 2) or (N > 15) then
   begin
-    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 15.');
+    ShowMessage('Значение должно быть от 2 до 15.');
     Exit;
   end;
   InsertTopology(1, N);
@@ -2052,12 +2053,12 @@ var
   N : Integer;
 begin
   S := InputBox('K_n',
-    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1074#1077#1088#1096#1080#1085' (2..10):', '4');
+    'Количество вершин (2..10):', '4');
   if S = '' then Exit;
   N := StrToIntDef(S, 0);
   if (N < 2) or (N > 10) then
   begin
-    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 10.');
+    ShowMessage('Значение должно быть от 2 до 10.');
     Exit;
   end;
   InsertTopology(2, N);
@@ -2068,13 +2069,13 @@ var
   S : string;
   N : Integer;
 begin
-  S := InputBox(#1047#1074#1077#1079#1076#1072,
-    #1050#1086#1083#1080#1095#1077#1089#1090#1074#1086' '#1083#1080#1089#1090#1100#1077#1074' (2..15):', '5');
+  S := InputBox('Звезда',
+    'Количество листьев (2..15):', '5');
   if S = '' then Exit;
   N := StrToIntDef(S, 0);
   if (N < 2) or (N > 15) then
   begin
-    ShowMessage(#1047#1085#1072#1095#1077#1085#1080#1077' '#1076#1086#1083#1078#1085#1086' '#1073#1099#1090#1100' '#1086#1090' 2 '#1076#1086' 15.');
+    ShowMessage('Значение должно быть от 2 до 15.');
     Exit;
   end;
   InsertTopology(3, N);
@@ -2095,7 +2096,7 @@ begin
   VCount := GetVertexCount(FMainList);
   if VCount = 0 then
   begin
-    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    ShowMessage('Граф пуст.');
     Exit;
   end;
   ECount   := 0;
@@ -2123,11 +2124,11 @@ begin
   else
     Density := 0;
   Msg :=
-    #1042#1077#1088#1096#1080#1085': '       + IntToStr(VCount) + #13#10 +
-    #1056#1077#1073#1077#1088': '            + IntToStr(ECount) + #13#10 +
-    #1054#1088#1080#1077#1085#1090': '       + IntToStr(DirCount) + #13#10 +
-    #1055#1083#1086#1090#1085#1086#1089#1090#1100': ' + FormatFloat('0.00', Density) + #13#10 +
-    #1057#1088#1077#1076#1085#1103#1103' '#1089#1090#1077#1087#1077#1085#1100': ';
+    'Вершин: '       + IntToStr(VCount) + #13#10 +
+    'Ребер: '            + IntToStr(ECount) + #13#10 +
+    'Ориент: '       + IntToStr(DirCount) + #13#10 +
+    'Плотность: ' + FormatFloat('0.00', Density) + #13#10 +
+    'Средняя степень: ';
   if VCount > 0 then
     Msg := Msg + FormatFloat('0.00', TotalDeg / VCount)
   else
@@ -2152,7 +2153,7 @@ begin
   VCount := GetVertexCount(FMainList);
   if VCount = 0 then
   begin
-    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    ShowMessage('Граф пуст.');
     Exit;
   end;
   SetLength(Names,   VCount);
@@ -2207,10 +2208,10 @@ begin
     end;
   end;
   if CompCount = 1 then
-    ShowMessage(#1043#1088#1072#1092' '#1089#1074#1103#1079#1085#1099#1081'.')
+    ShowMessage('Граф связный.')
   else
-    ShowMessage(#1043#1088#1072#1092' '#1085#1077#1089#1074#1103#1079#1085#1099#1081' (' +
-      IntToStr(CompCount) + ' '#1082#1086#1084#1087#1086#1085#1077#1085#1090 + ').');
+    ShowMessage('Граф несвязный (' +
+      IntToStr(CompCount) + ' компонент' + ').');
 end;
 
 procedure TMainForm.DetectCycles;
@@ -2260,7 +2261,7 @@ begin
   VCount := GetVertexCount(FMainList);
   if VCount = 0 then
   begin
-    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    ShowMessage('Граф пуст.');
     Exit;
   end;
   SetLength(Names,  VCount);
@@ -2281,9 +2282,9 @@ begin
     if Color3[i] = clW then
       DFSVisit(i);
   if HasCycle then
-    ShowMessage(#1043#1088#1072#1092' '#1089#1086#1076#1077#1088#1078#1080#1090' '#1094#1080#1082#1083'.')
+    ShowMessage('Граф содержит цикл.')
   else
-    ShowMessage(#1043#1088#1072#1092' '#1085#1077' '#1089#1086#1076#1077#1088#1078#1080#1090' '#1094#1080#1082#1083#1086#1074'.');
+    ShowMessage('Граф не содержит циклов.');
 end;
 
 procedure TMainForm.FindMST;
@@ -2324,7 +2325,7 @@ begin
   VCount := GetVertexCount(FMainList);
   if VCount = 0 then
   begin
-    ShowMessage(#1043#1088#1072#1092' '#1087#1091#1089#1090'.');
+    ShowMessage('Граф пуст.');
     Exit;
   end;
   // collect edges
@@ -2344,7 +2345,7 @@ begin
   end;
   if ECount = 0 then
   begin
-    ShowMessage(#1053#1077#1090' '#1085#1077#1086#1088#1080#1077#1085#1090#1080#1088#1086#1074#1072#1085#1085#1099#1093' '#1088#1077#1073#1077#1088'.');
+    ShowMessage('Нет неориентированных ребер.');
     Exit;
   end;
   SetLength(Edges, ECount);
@@ -2429,9 +2430,9 @@ begin
   end;
   Redraw;
   if MSTCount = VCount - 1 then
-    ShowMessage(#1052#1054#1044' '#1087#1086#1089#1090#1088#1086#1077#1085'. '#1057#1091#1084#1084#1072' '#1074#1077#1089#1086#1074': ' + IntToStr(TotalW))
+    ShowMessage('МОД построен. Сумма весов: ' + IntToStr(TotalW))
   else
-    ShowMessage(#1043#1088#1072#1092' '#1085#1077#1089#1074#1103#1079#1085#1099#1081' — '#1052#1054#1044' '#1085#1077' '#1089#1091#1097#1077#1089#1090#1074#1091#1077#1090'.');
+    ShowMessage('Граф несвязный — МОД не существует.');
 end;
 
 procedure TMainForm.MnuStatsClick(Sender: TObject);        begin ShowStats;          end;

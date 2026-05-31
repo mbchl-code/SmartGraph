@@ -1,4 +1,5 @@
-﻿unit GraphAlgorithms;
+﻿{$CODEPAGE UTF8}
+unit GraphAlgorithms;
 
 // Graph algorithms: DFS, BFS, Dijkstra, QuickSort on paths.
 // Also contains stack and queue primitives used by the algorithms.

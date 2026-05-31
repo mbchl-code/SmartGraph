@@ -1,4 +1,4 @@
-object StartForm: TStartForm
+﻿object StartForm: TStartForm
   Left = 0
   Top = 0
   BorderStyle = bsNone
@@ -70,7 +70,7 @@ object StartForm: TStartForm
       Top = 28
       Width = 100
       Height = 17
-      Caption = #1053#1086#1074#1099#1081' '#1075#1088#1072#1092
+      Caption = 'Новый граф'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = 3355443
       Font.Height = -13
@@ -93,7 +93,7 @@ object StartForm: TStartForm
       Top = 200
       Width = 204
       Height = 17
-      Caption = #1055#1086#1089#1083#1077#1076#1085#1080#1077' '#1092#1072#1081#1083#1099
+      Caption = 'Последние файлы'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = 3355443
       Font.Height = -13
@@ -106,7 +106,7 @@ object StartForm: TStartForm
       Top = 268
       Width = 552
       Height = 15
-      Caption = #1053#1077#1090' '#1085#1077#1076#1072#1074#1085#1080#1093' '#1092#1072#1081#1083#1086#1074'. '#1054#1090#1082#1088#1086#1081#1090#1077' '#1080#1083#1080' '#1089#1086#1079#1076#1072#1081#1090#1077' '#1075#1088#1072#1092'.'
+      Caption = 'Нет недавних файлов. Откройте или создайте граф.'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clGray
       Font.Height = -12
@@ -120,7 +120,7 @@ object StartForm: TStartForm
       Top = 22
       Width = 150
       Height = 28
-      Caption = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077
+      Caption = 'О программе'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -12
@@ -165,7 +165,7 @@ object StartForm: TStartForm
       Top = 30
       Width = 257
       Height = 17
-      Caption = #1057#1086#1079#1076#1072#1090#1100' '#1085#1086#1074#1099#1081' '#1075#1088#1072#1092
+      Caption = 'Создать новый граф'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = 3355443
       Font.Height = -13
@@ -199,7 +199,7 @@ object StartForm: TStartForm
       Top = 30
       Width = 170
       Height = 17
-      Caption = #1054#1090#1082#1088#1099#1090#1100' '#1075#1088#1072#1092
+      Caption = 'Открыть граф'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = 3355443
       Font.Height = -13
@@ -212,7 +212,7 @@ object StartForm: TStartForm
       Top = 136
       Width = 146
       Height = 13
-      Caption = #1053#1077#1076#1072#1074#1085#1080#1077' '#1092#1072#1081#1083#1099
+      Caption = 'Недавние файлы'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clGray
       Font.Height = -11
@@ -225,7 +225,7 @@ object StartForm: TStartForm
       Top = 68
       Width = 240
       Height = 46
-      Caption = #1054#1073#1079#1086#1088' '#1092#1072#1081#1083#1086#1074'...'
+      Caption = 'Обзор файлов...'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -13

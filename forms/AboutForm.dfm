@@ -1,8 +1,8 @@
-object AboutWindow: TAboutWindow
+﻿object AboutWindow: TAboutWindow
   Left = 200
   Top = 150
   BorderStyle = bsDialog
-  Caption = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077
+  Caption = 'О программе'
   ClientHeight = 420
   ClientWidth = 580
   Color = clBtnFace
@@ -45,7 +45,7 @@ object AboutWindow: TAboutWindow
     Top = 382
     Width = 90
     Height = 28
-    Caption = #1047#1072#1082#1088#1099#1090#1100
+    Caption = 'Закрыть'
     Default = True
     ModalResult = 1
     TabOrder = 1
